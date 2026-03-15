@@ -19,8 +19,6 @@ import (
 	"github.com/google/go-github/v45/github"
 )
 
-var version = "" // set at compile time
-
 const (
 	owner      = "pouriyajamshidi"
 	repo       = "tcping"
@@ -217,13 +215,13 @@ func shutdown(tcping *tcping) {
 func usage() {
 	executableName := os.Args[0]
 
-	colorLightCyan("\nTCPING version %s\n\n", version)
-	colorRed("Try running %s like:\n", executableName)
-	colorRed("%s <hostname/ip> <port number>. For example:\n", executableName)
-	colorRed("%s www.example.com 443\n", executableName)
-	colorRed("Or use the <hostname/ip:port> format:\n")
-	colorRed("%s www.example.com:443\n", executableName)
-	colorYellow("\n[optional flags]\n")
+	colorLightCyan("\n%s\n\n", T("UsageHeader", map[string]interface{}{"Version": version}))
+	colorRed("%s\n", T("UsageTryRunning", map[string]interface{}{"Name": executableName}))
+	colorRed("%s\n", T("UsageHostPort", map[string]interface{}{"Name": executableName}))
+	colorRed("%s\n", T("UsageExample", map[string]interface{}{"Name": executableName}))
+	colorRed("%s\n", T("UsageColonFormat"))
+	colorRed("%s\n", T("UsageColonExample", map[string]interface{}{"Name": executableName}))
+	colorYellow("\n[%s]\n", T("UsageOptionalFlags"))
 
 	flag.VisitAll(func(f *flag.Flag) {
 		flagName := f.Name
@@ -240,7 +238,7 @@ func usage() {
 // setPrinter selects the printer
 func setPrinter(tcping *tcping, outputJSON, prettyJSON *bool, noColor *bool, timeStamp *bool, sourceAddress *bool, outputDb *string, outputCSV *string, args []string) {
 	if *prettyJSON && !*outputJSON {
-		colorRed("--pretty has no effect without the -j flag.")
+		colorRed("%s", T("PrettyNoEffect"))
 		usage()
 	}
 
@@ -252,7 +250,7 @@ func setPrinter(tcping *tcping, outputJSON, prettyJSON *bool, noColor *bool, tim
 		var err error
 		tcping.printer, err = newCSVPrinter(*outputCSV, timeStamp, sourceAddress)
 		if err != nil {
-			tcping.printError("Failed to create CSV file: %s", err)
+			tcping.printError(T("ErrCreateCSV", map[string]interface{}{"Error": err}))
 			os.Exit(1)
 		}
 	} else if *noColor {
@@ -271,7 +269,7 @@ func showVersion(tcping *tcping) {
 // setIPFlags ensures that either IPv4 or IPv6 is specified by the user and not both and sets it
 func setIPFlags(tcping *tcping, ip4, ip6 *bool) {
 	if *ip4 && *ip6 {
-		tcping.printError("Only one IP version can be specified")
+		tcping.printError(T("ErrOnlyOneIPVersion"))
 		usage()
 	}
 	if *ip4 {
@@ -286,12 +284,12 @@ func setIPFlags(tcping *tcping, ip4, ip6 *bool) {
 func setPort(tcping *tcping, args []string) {
 	port, err := strconv.ParseUint(args[1], 10, 16)
 	if err != nil {
-		tcping.printError("Invalid port number: %s", args[1])
+		tcping.printError(T("ErrInvalidPort", map[string]interface{}{"Port": args[1]}))
 		os.Exit(1)
 	}
 
 	if port < 1 || port > 65535 {
-		tcping.printError("Port should be in 1..65535 range")
+		tcping.printError(T("ErrPortRange"))
 		os.Exit(1)
 	}
 	tcping.userInput.port = uint16(port)
@@ -337,7 +335,7 @@ func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 
 	tcping.userInput.intervalBetweenProbes = secondsToDuration(*genericArgs.secondsBetweenProbes)
 	if tcping.userInput.intervalBetweenProbes < 2*time.Millisecond {
-		tcping.printError("Wait interval should be more than 2 ms")
+		tcping.printError(T("ErrWaitInterval"))
 		os.Exit(1)
 	}
 
@@ -365,24 +363,29 @@ func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 
 // processUserInput gets and validate user input
 func processUserInput(tcping *tcping) {
-	useIPv4 := flag.Bool("4", false, "only use IPv4.")
-	useIPv6 := flag.Bool("6", false, "only use IPv6.")
-	retryHostnameResolveAfter := flag.Uint("r", 0, "retry resolving target's hostname after <n> number of failed probes. e.g. -r 10 to retry after 10 failed probes.")
-	probesBeforeQuit := flag.Uint("c", 0, "stop after <n> probes, regardless of the result. By default, no limit will be applied.")
-	outputJSON := flag.Bool("j", false, "output in JSON format.")
-	prettyJSON := flag.Bool("pretty", false, "use indentation when using json output format. No effect without the '-j' flag.")
-	noColor := flag.Bool("no-color", false, "do not colorize output.")
-	showTimestamp := flag.Bool("D", false, "show timestamp in output.")
-	saveToCSV := flag.String("csv", "", "path and file name to store tcping output to CSV file...If user prompts for stats, it will be saved to a file with the same name and _stats appended.")
-	showVer := flag.Bool("v", false, "show version.")
-	checkUpdates := flag.Bool("u", false, "check for updates and exit.")
-	secondsBetweenProbes := flag.Float64("i", 1, "interval between sending probes. Real number allowed with dot as a decimal separator. The default is one second")
-	timeout := flag.Float64("t", 1, "time to wait for a response, in seconds. Real number allowed. 0 means infinite timeout.")
-	outputDB := flag.String("db", "", "path and file name to store tcping output to sqlite database.")
-	interfaceName := flag.String("I", "", "interface name or address.")
-	showSourceAddress := flag.Bool("show-source-address", false, "Show source address and port used for probes.")
-	showFailuresOnly := flag.Bool("show-failures-only", false, "Show only the failed probes.")
-	showHelp := flag.Bool("h", false, "show help message.")
+	// Initialize i18n before flag definitions so descriptions can be localized
+	initI18n(preScanLang(os.Args[1:]))
+
+	useIPv4 := flag.Bool("4", false, T("FlagIPv4"))
+	useIPv6 := flag.Bool("6", false, T("FlagIPv6"))
+	retryHostnameResolveAfter := flag.Uint("r", 0, T("FlagRetryResolve"))
+	probesBeforeQuit := flag.Uint("c", 4, T("FlagCount"))
+	outputJSON := flag.Bool("j", false, T("FlagJSON"))
+	prettyJSON := flag.Bool("pretty", false, T("FlagPretty"))
+	noColor := flag.Bool("no-color", false, T("FlagNoColor"))
+	showTimestamp := flag.Bool("D", false, T("FlagTimestamp"))
+	saveToCSV := flag.String("csv", "", T("FlagCSV"))
+	showVer := flag.Bool("v", false, T("FlagVersion"))
+	checkUpdates := flag.Bool("u", false, T("FlagCheckUpdates"))
+	secondsBetweenProbes := flag.Float64("i", 1, T("FlagInterval"))
+	timeout := flag.Float64("t", 1, T("FlagTimeout"))
+	outputDB := flag.String("db", "", T("FlagDB"))
+	interfaceName := flag.String("I", "", T("FlagInterface"))
+	showSourceAddress := flag.Bool("show-source-address", false, T("FlagSourceAddress"))
+	showFailuresOnly := flag.Bool("show-failures-only", false, T("FlagFailuresOnly"))
+	showHelp := flag.Bool("h", false, T("FlagHelp"))
+	_ = flag.String("L", "", T("FlagLang"))
+	flag.String("lang", "", T("FlagLang"))
 
 	flag.CommandLine.Usage = usage
 
@@ -414,7 +417,7 @@ func processUserInput(tcping *tcping) {
 	// host and port must be specified
 	// Support both "host port" and "host:port" formats
 	args = parseHostPortArgs(args)
-	
+
 	if len(args) != 2 {
 		usage()
 	}
@@ -459,6 +462,10 @@ func permuteArgs(args []string) {
 				optionName = v[1:]
 			}
 			switch optionName {
+			case "L":
+				fallthrough
+			case "lang":
+				fallthrough
 			case "c":
 				fallthrough
 			case "t":
@@ -509,13 +516,13 @@ func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 	if interfaceAddress == nil {
 		ief, err := net.InterfaceByName(netInterface)
 		if err != nil {
-			tcping.printError("Interface %s not found", netInterface)
+			tcping.printError(T("ErrInterfaceNotFound", map[string]interface{}{"Name": netInterface}))
 			os.Exit(1)
 		}
 
 		addrs, err := ief.Addrs()
 		if err != nil {
-			tcping.printError("Unable to get Interface addresses")
+			tcping.printError(T("ErrInterfaceAddresses"))
 			os.Exit(1)
 		}
 
@@ -542,7 +549,7 @@ func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 		}
 
 		if interfaceAddress == nil {
-			tcping.printError("Unable to get Interface's IP Address")
+			tcping.printError(T("ErrInterfaceIP"))
 			os.Exit(1)
 		}
 	}
@@ -605,7 +612,7 @@ func checkForUpdates(tcping *tcping) {
 	/* unauthenticated requests from the same IP are limited to 60 per hour. */
 	latestRelease, _, err := c.Repositories.GetLatestRelease(context.Background(), owner, repo)
 	if err != nil {
-		tcping.printError("Failed to check for updates %s", err.Error())
+		tcping.printError(T("ErrCheckUpdates", map[string]interface{}{"Error": err.Error()}))
 		os.Exit(1)
 	}
 
@@ -614,22 +621,21 @@ func checkForUpdates(tcping *tcping) {
 	latestVersion := regexp.MustCompile(reg).FindStringSubmatch(latestTagName)
 
 	if len(latestVersion) == 0 {
-		tcping.printError("Failed to check for updates. The version name does not match the rule: %s", latestTagName)
+		tcping.printError(T("ErrCheckUpdatesVersion", map[string]interface{}{"Tag": latestTagName}))
 		os.Exit(1)
 	}
 
 	comparison := compareVersions(version, latestVersion[1])
 
 	if comparison < 0 {
-		tcping.printInfo("Found newer version %s", latestVersion[1])
-		tcping.printInfo("Please update TCPING from the URL below:")
+		tcping.printInfo(T("NewerVersion", map[string]interface{}{"Version": latestVersion[1]}))
+		tcping.printInfo(T("UpdateURL"))
 		tcping.printInfo("https://github.com/%s/%s/releases/tag/%s",
 			owner, repo, latestTagName)
 	} else if comparison > 0 {
-		tcping.printInfo("Current version %s is newer than the latest release %s",
-			version, latestVersion[1])
+		tcping.printInfo(T("CurrentNewer", map[string]interface{}{"Current": version, "Latest": latestVersion[1]}))
 	} else {
-		tcping.printInfo("You have the latest version: %s", version)
+		tcping.printInfo(T("LatestVersion", map[string]interface{}{"Version": version}))
 	}
 
 	os.Exit(0)
@@ -654,7 +660,7 @@ func selectResolvedIP(tcping *tcping, ipAddrs []netip.Addr) netip.Addr {
 		}
 
 		if len(ipList) == 0 {
-			tcping.printError("Failed to find IPv4 address for %s", tcping.userInput.hostname)
+			tcping.printError(T("ErrFailedIPv4", map[string]interface{}{"Hostname": tcping.userInput.hostname}))
 			os.Exit(1)
 		}
 
@@ -674,7 +680,7 @@ func selectResolvedIP(tcping *tcping, ipAddrs []netip.Addr) netip.Addr {
 		}
 
 		if len(ipList) == 0 {
-			tcping.printError("Failed to find IPv6 address for %s", tcping.userInput.hostname)
+			tcping.printError(T("ErrFailedIPv6", map[string]interface{}{"Hostname": tcping.userInput.hostname}))
 			os.Exit(1)
 		}
 
@@ -715,7 +721,7 @@ func resolveHostname(tcping *tcping) netip.Addr {
 	if err != nil && (tcping.totalSuccessfulProbes != 0 || tcping.totalUnsuccessfulProbes != 0) {
 		return tcping.userInput.ip
 	} else if err != nil {
-		tcping.printError("Failed to resolve %s: %s", tcping.userInput.hostname, err)
+		tcping.printError(T("ErrFailedResolve", map[string]interface{}{"Hostname": tcping.userInput.hostname, "Error": err}))
 		os.Exit(1)
 	}
 
@@ -924,42 +930,4 @@ func tcpProbe(tcping *tcping) {
 		conn.Close()
 	}
 	<-tcping.ticker.C
-}
-
-func main() {
-	tcping := &tcping{}
-	processUserInput(tcping)
-	tcping.ticker = time.NewTicker(tcping.userInput.intervalBetweenProbes)
-	defer tcping.ticker.Stop()
-
-	signalHandler(tcping)
-
-	tcping.printStart(tcping.userInput.hostname, tcping.userInput.port)
-
-	stdinchan := make(chan bool)
-	go monitorSTDIN(stdinchan)
-
-	var probeCount uint
-	for {
-		if tcping.userInput.shouldRetryResolve {
-			retryResolveHostname(tcping)
-		}
-
-		tcpProbe(tcping)
-
-		select {
-		case pressedEnter := <-stdinchan:
-			if pressedEnter {
-				tcping.printStats()
-			}
-		default:
-		}
-
-		if tcping.userInput.probesBeforeQuit != 0 {
-			probeCount++
-			if probeCount == tcping.userInput.probesBeforeQuit {
-				shutdown(tcping)
-			}
-		}
-	}
 }

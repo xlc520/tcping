@@ -285,7 +285,7 @@ docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com:443
 | `-4`                   | 仅使用 IPv4 地址                                                                  |
 | `-6`                   | 仅使用 IPv6 地址                                                                  |
 | `-r`                   | 在 `<n>` 次探测失败后重试解析目标主机名。例如，-r 10 表示在 10 次探测失败后重试            |
-| `-c`                   | 在 `<n>` 次探测后停止，无论结果如何。默认情况下，不应用限制                              |
+| `-c`                   | 在 `<n>` 次探测后停止，无论结果如何。默认为 4 次。设为 0 表示无限探测                    |
 | `-t`                   | 等待响应的时间（以秒为单位）。允许使用实数。0 表示无限超时                                |
 | `-D`                   | 在探测输出中显示日期和时间。类似于 Linux 的 ping 工具，但更易于阅读                      |
 | `-i`                   | 发送探测之间的间隔                                                                 |
@@ -298,7 +298,8 @@ docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com:443
 | `-v`                   | 打印版本                                                                         |
 | `-u`                   | 检查更新                                                                         |
 | `--show-failures-only` | 仅显示探测失败，并省略打印探测成功消息                                                |
-| `--show-source-address` | 显示探测所用的来源IP地址及端口                                                      | 
+| `--show-source-address` | 显示探测所用的来源IP地址及端口                                                      |
+| `-L` / `--lang`        | 设置显示语言。支持：`en`（英文）、`zh-CN`（简体中文）。默认自动检测系统语言                |
 
 > 如果未指定 `-4` 和 `-6` 标志，tcping 将根据 DNS 查找随机选择一个 IP 地址。
 

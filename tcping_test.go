@@ -226,6 +226,16 @@ func TestPermuteArgs(t *testing.T) {
 			args{args: []string{"-u"}},
 			[]string{"-u"},
 		},
+		{
+			"language flag before host",
+			args{args: []string{"-L", "zh-CN", "127.0.0.1", "8080"}},
+			[]string{"-L", "zh-CN", "127.0.0.1", "8080"},
+		},
+		{
+			"language flag after host",
+			args{args: []string{"127.0.0.1", "8080", "-L", "zh-CN"}},
+			[]string{"-L", "zh-CN", "127.0.0.1", "8080"},
+		},
 		/**
 		 * cases in which the value of the option does not exist are not listed.
 		 * they call directly usage() and exit with code 1.

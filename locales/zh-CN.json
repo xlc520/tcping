@@ -1,0 +1,323 @@
+{
+  "TCPinging": {
+    "other": "正在 TCPing {{.Hostname}} 端口 {{.Port}}"
+  },
+  "ReplyFromIP": {
+    "other": "来自 {{.IP}} 端口 {{.Port}} 的回复 TCP_conn={{.Streak}} 延迟={{.RTT}} ms"
+  },
+  "ReplyFromIPWithSource": {
+    "other": "来自 {{.IP}} 端口 {{.Port}} 通过 {{.Source}} 的回复 TCP_conn={{.Streak}} 延迟={{.RTT}} ms"
+  },
+  "ReplyFromHostname": {
+    "other": "来自 {{.Hostname}} ({{.IP}}) 端口 {{.Port}} 的回复 TCP_conn={{.Streak}} 延迟={{.RTT}} ms"
+  },
+  "ReplyFromHostnameWithSource": {
+    "other": "来自 {{.Hostname}} ({{.IP}}) 端口 {{.Port}} 通过 {{.Source}} 的回复 TCP_conn={{.Streak}} 延迟={{.RTT}} ms"
+  },
+  "NoReplyFromIP": {
+    "other": "{{.IP}} 端口 {{.Port}} 无回复 TCP_conn={{.Streak}}"
+  },
+  "NoReplyFromHostname": {
+    "other": "{{.Hostname}} ({{.IP}}) 端口 {{.Port}} 无回复 TCP_conn={{.Streak}}"
+  },
+  "NoResponseReceived": {
+    "other": "{{.Duration}} 内未收到响应"
+  },
+  "RetryingResolve": {
+    "other": "正在重新解析 {{.Hostname}}"
+  },
+  "StatsHeaderHostname": {
+    "other": "--- {{.Hostname}} ({{.IP}}) TCPing 统计 ---"
+  },
+  "StatsHeaderIP": {
+    "other": "--- {{.Hostname}} TCPing 统计 ---"
+  },
+  "ProbesTransmitted": {
+    "other": "已发送 {{.Total}} 个探测到端口 {{.Port}} | 收到 {{.Received}} 个, "
+  },
+  "PacketLoss": {
+    "other": " 丢包率"
+  },
+  "SuccessfulProbes": {
+    "other": "成功探测:   "
+  },
+  "UnsuccessfulProbes": {
+    "other": "失败探测:   "
+  },
+  "LastSuccessfulProbe": {
+    "other": "最后成功探测:   "
+  },
+  "LastUnsuccessfulProbe": {
+    "other": "最后失败探测:   "
+  },
+  "NeverSucceeded": {
+    "other": "从未成功"
+  },
+  "NeverFailed": {
+    "other": "从未失败"
+  },
+  "TotalUptime": {
+    "other": "总在线时间: "
+  },
+  "TotalDowntime": {
+    "other": "总离线时间: "
+  },
+  "LongestConsecutiveUptime": {
+    "other": "最长连续在线:   "
+  },
+  "LongestConsecutiveDowntime": {
+    "other": "最长连续离线:   "
+  },
+  "From": {
+    "other": "从 "
+  },
+  "To": {
+    "other": "到 "
+  },
+  "At": {
+    "other": "于 "
+  },
+  "RetriedResolveHostname": {
+    "other": "已重试解析主机名 "
+  },
+  "Times": {
+    "other": " 次"
+  },
+  "IPAddressChanges": {
+    "other": "IP 地址变化:"
+  },
+  "IPChangeFrom": {
+    "other": "  从 "
+  },
+  "RttLabel": {
+    "other": "往返延迟 "
+  },
+  "RttMin": {
+    "other": "最小"
+  },
+  "RttAvg": {
+    "other": "平均"
+  },
+  "RttMax": {
+    "other": "最大"
+  },
+  "RttMs": {
+    "other": " ms"
+  },
+  "StatsSeparator": {
+    "other": "--------------------------------------"
+  },
+  "StartedAt": {
+    "other": "TCPing 开始时间: {{.Time}}"
+  },
+  "EndedAt": {
+    "other": "TCPing 结束时间: {{.Time}}"
+  },
+  "DurationHHMMSS": {
+    "other": "持续时间 (时:分:秒): {{.Duration}}"
+  },
+  "Version": {
+    "other": "TCPING 版本 {{.Version}}"
+  },
+  "JsonStatsMessage": {
+    "other": "{{.Hostname}} 的统计信息"
+  },
+  "JsonNoResponse": {
+    "other": "{{.Duration}} 内未收到响应"
+  },
+  "JsonRetrying": {
+    "other": "正在重新解析 {{.Hostname}}"
+  },
+  "UsageHeader": {
+    "other": "TCPING 版本 {{.Version}}"
+  },
+  "UsageTryRunning": {
+    "other": "请尝试如下运行 {{.Name}}:"
+  },
+  "UsageHostPort": {
+    "other": "{{.Name}} <主机名/IP> <端口号>。例如:"
+  },
+  "UsageExample": {
+    "other": "{{.Name}} www.example.com 443"
+  },
+  "UsageColonFormat": {
+    "other": "或使用 <主机名/IP:端口> 格式:"
+  },
+  "UsageColonExample": {
+    "other": "{{.Name}} www.example.com:443"
+  },
+  "UsageOptionalFlags": {
+    "other": "[可选参数]"
+  },
+  "PrettyNoEffect": {
+    "other": "--pretty 在没有 -j 参数时无效。"
+  },
+  "ErrOnlyOneIPVersion": {
+    "other": "只能指定一个 IP 版本"
+  },
+  "ErrInvalidPort": {
+    "other": "无效端口号: {{.Port}}"
+  },
+  "ErrPortRange": {
+    "other": "端口应在 1..65535 范围内"
+  },
+  "ErrWaitInterval": {
+    "other": "等待间隔应大于 2 毫秒"
+  },
+  "ErrInterfaceNotFound": {
+    "other": "未找到网络接口 {{.Name}}"
+  },
+  "ErrInterfaceAddresses": {
+    "other": "无法获取网络接口地址"
+  },
+  "ErrInterfaceIP": {
+    "other": "无法获取网络接口的 IP 地址"
+  },
+  "ErrFailedResolve": {
+    "other": "解析 {{.Hostname}} 失败: {{.Error}}"
+  },
+  "ErrFailedIPv4": {
+    "other": "未找到 {{.Hostname}} 的 IPv4 地址"
+  },
+  "ErrFailedIPv6": {
+    "other": "未找到 {{.Hostname}} 的 IPv6 地址"
+  },
+  "ErrCheckUpdates": {
+    "other": "检查更新失败 {{.Error}}"
+  },
+  "ErrCheckUpdatesVersion": {
+    "other": "检查更新失败。版本名不符合规则: {{.Tag}}"
+  },
+  "ErrCreateCSV": {
+    "other": "创建 CSV 文件失败: {{.Error}}"
+  },
+  "ErrDBCreate": {
+    "other": "创建数据库 {{.Path}} 时出错: {{.Error}}"
+  },
+  "ErrDBWrite": {
+    "other": "写入数据库 {{.Path}} 时出错\n错误: {{.Error}}"
+  },
+  "ErrDBWriteStats": {
+    "other": "写入统计信息到数据库 {{.Path}} 时出错\n错误: {{.Error}}"
+  },
+  "ErrDBWriteHostnameChanges": {
+    "other": "写入主机名变更到数据库 {{.Path}} 时出错\n错误: {{.Error}}"
+  },
+  "NewerVersion": {
+    "other": "发现新版本 {{.Version}}"
+  },
+  "UpdateURL": {
+    "other": "请从以下链接更新 TCPING:"
+  },
+  "CurrentNewer": {
+    "other": "当前版本 {{.Current}} 比最新发布版本 {{.Latest}} 更新"
+  },
+  "LatestVersion": {
+    "other": "您已使用最新版本: {{.Version}}"
+  },
+  "DBStatsSaved": {
+    "other": "{{.Hostname}} 的统计信息已保存到 {{.Path}} 的表 {{.Table}} 中"
+  },
+  "CSVWrittenTo": {
+    "other": "{{.Hostname}} 端口 {{.Port}} 的 TCPing 结果正写入: {{.File}}"
+  },
+  "CSVStatsWritten": {
+    "other": "TCPing 统计信息已写入: {{.File}}"
+  },
+  "CSVReply": {
+    "other": "回复"
+  },
+  "CSVNoReply": {
+    "other": "无回复"
+  },
+  "CSVResolving": {
+    "other": "解析中"
+  },
+  "FlagIPv4": {
+    "other": "仅使用 IPv4。"
+  },
+  "FlagIPv6": {
+    "other": "仅使用 IPv6。"
+  },
+  "FlagRetryResolve": {
+    "other": "在 <n> 次探测失败后重试解析目标主机名。例如 -r 10 表示 10 次失败后重试。"
+  },
+  "FlagCount": {
+    "other": "在 <n> 次探测后停止，无论结果如何。默认为 4。设为 0 表示无限探测。"
+  },
+  "FlagJSON": {
+    "other": "以 JSON 格式输出。"
+  },
+  "FlagPretty": {
+    "other": "使用 JSON 输出格式时进行缩进。没有 '-j' 参数时无效。"
+  },
+  "FlagNoColor": {
+    "other": "不使用彩色输出。"
+  },
+  "FlagTimestamp": {
+    "other": "在输出中显示时间戳。"
+  },
+  "FlagCSV": {
+    "other": "将 tcping 输出保存到 CSV 文件的路径和文件名。如果用户请求统计信息，将保存到同名文件并附加 _stats 后缀。"
+  },
+  "FlagVersion": {
+    "other": "显示版本信息。"
+  },
+  "FlagCheckUpdates": {
+    "other": "检查更新并退出。"
+  },
+  "FlagInterval": {
+    "other": "发送探测之间的间隔。允许使用点作为小数分隔符的实数。默认为 1 秒。"
+  },
+  "FlagTimeout": {
+    "other": "等待响应的时间，单位为秒。允许实数。0 表示无限超时。"
+  },
+  "FlagDB": {
+    "other": "将 tcping 输出保存到 SQLite 数据库的路径和文件名。"
+  },
+  "FlagInterface": {
+    "other": "网络接口名称或地址。"
+  },
+  "FlagSourceAddress": {
+    "other": "显示探测使用的源地址和端口。"
+  },
+  "FlagFailuresOnly": {
+    "other": "仅显示失败的探测。"
+  },
+  "FlagHelp": {
+    "other": "显示帮助信息。"
+  },
+  "FlagLang": {
+    "other": "设置显示语言 (如 en, zh-CN)。"
+  },
+  "DurHours": {
+    "other": "{{.Count}} 小时"
+  },
+  "DurMinutes": {
+    "other": "{{.Count}} 分钟"
+  },
+  "DurSeconds": {
+    "other": "{{.Count}} 秒"
+  },
+  "DurSecondsFrac": {
+    "other": "{{.Value}} 秒"
+  },
+  "JsonReplyFromIP": {
+    "other": "来自 {{.IP}} 端口 {{.Port}} 的回复 延迟={{.RTT}} ms"
+  },
+  "JsonReplyFromIPWithSource": {
+    "other": "来自 {{.IP}} 端口 {{.Port}} 通过 {{.Source}} 的回复 延迟={{.RTT}} ms"
+  },
+  "JsonReplyFromHostname": {
+    "other": "来自 {{.Hostname}} ({{.IP}}) 端口 {{.Port}} 的回复 延迟={{.RTT}} ms"
+  },
+  "JsonReplyFromHostnameWithSource": {
+    "other": "来自 {{.Hostname}} ({{.IP}}) 端口 {{.Port}} 通过 {{.Source}} 的回复 延迟={{.RTT}} ms"
+  },
+  "JsonNoReplyFromIP": {
+    "other": "{{.IP}} 端口 {{.Port}} 无回复"
+  },
+  "JsonNoReplyFromHostname": {
+    "other": "{{.Hostname}} ({{.IP}}) 端口 {{.Port}} 无回复"
+  }
+}

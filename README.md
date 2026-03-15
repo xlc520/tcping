@@ -230,13 +230,22 @@ tcping www.example.com 443 -r 5
 
 ```
 
-7. Stop after 5 probes:
+7. Stop after 5 probes (default is 4; use `-c 0` for unlimited):
 
 ```bash
 tcping www.example.com 443 -c 5
 ```
 
-8. Change the default output from colored to:
+8. Set display language:
+
+```bash
+# English
+tcping www.example.com 443 -L en
+# Chinese
+tcping www.example.com 443 -L zh-CN
+```
+
+9. Change the default output from colored to:
 
 ```bash
 # Save the output in CSV format:
@@ -283,7 +292,7 @@ The following flags are available to control the behavior of **tcping**:
 | `-4`                    | Only use IPv4 addresses                                                                                           |
 | `-6`                    | Only use IPv6 addresses                                                                                           |
 | `-r`                    | Retry resolving target's hostname after `<n>` number of failed probes. e.g. -r 10 to retry after 10 failed probes |
-| `-c`                    | Stop after `<n>` probes, regardless of the result. By default, no limit will be applied                           |
+| `-c`                    | Stop after `<n>` probes, regardless of the result. Default is 4. Set to 0 for unlimited                           |
 | `-t`                    | Time to wait for a response, in seconds. Real number allowed. 0 means infinite timeout                            |
 | `-D`                    | Display date and time in probe output. Similar to Linux's ping utility but human-readable                         |
 | `-i`                    | Interval between sending probes                                                                                   |
@@ -297,6 +306,7 @@ The following flags are available to control the behavior of **tcping**:
 | `-u`                    | Check for updates                                                                                                 |
 | `--show-failures-only`  | Only show probe failures and omit printing probe success messages                                                 |
 | `--show-source-address` | Show the source IP address and port used for probes                                                               |
+| `-L` / `--lang`         | Set the display language. Supported: `en`, `zh-CN`. Default is auto-detected from the system                      |
 
 > [!TIP]
 > Without specifying the `-4` and `-6` flags, tcping will randomly select an IP address based on DNS lookups.

@@ -107,13 +107,13 @@ func newDB(dbPath string, args []string) *database {
 
 	conn, err := sqlite.OpenConn(dbPath, sqlite.OpenCreate, sqlite.OpenReadWrite)
 	if err != nil {
-		colorRed("\nError while creating the database %q: %s\n", dbPath, err)
+		colorRed("\n%s\n", T("ErrDBCreate", map[string]interface{}{"Path": dbPath, "Error": err}))
 		os.Exit(1)
 	}
 
 	err = sqlitex.Execute(conn, tableSchema, &sqlitex.ExecOptions{})
 	if err != nil {
-		colorRed("\nError writing to the database %q \nerr: %s\n", dbPath, err)
+		colorRed("\n%s\n", T("ErrDBWrite", map[string]interface{}{"Path": dbPath, "Error": err}))
 		os.Exit(1)
 	}
 	return &database{conn, dbPath, tableName}
@@ -249,7 +249,7 @@ func (db *database) saveHostNameChange(h []hostnameChange) error {
 // printStart will let the user know the program is running by
 // printing a msg with the hostname, and port number to stdout
 func (db *database) printStart(hostname string, port uint16) {
-	fmt.Printf("TCPinging %s on port %d\n", hostname, port)
+	fmt.Printf("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
 // printStatistics saves the statistics to the given database
@@ -257,7 +257,7 @@ func (db *database) printStart(hostname string, port uint16) {
 func (db *database) printStatistics(tcping tcping) {
 	err := db.saveStats(tcping)
 	if err != nil {
-		db.printError("\nError while writing stats to the database %q\nerr: %s", db.dbPath, err)
+		db.printError("\n%s", T("ErrDBWriteStats", map[string]interface{}{"Path": db.dbPath, "Error": err}))
 	}
 
 	// Hostname changes should be written during the final call.
@@ -265,11 +265,11 @@ func (db *database) printStatistics(tcping tcping) {
 	if !tcping.endTime.IsZero() {
 		err = db.saveHostNameChange(tcping.hostnameChanges)
 		if err != nil {
-			db.printError("\nError while writing hostname changes to the database %q\nerr: %s", db.dbPath, err)
+			db.printError("\n%s", T("ErrDBWriteHostnameChanges", map[string]interface{}{"Path": db.dbPath, "Error": err}))
 		}
 	}
 
-	colorYellow("\nStatistics for %q have been saved to %q in the table %q\n", tcping.userInput.hostname, db.dbPath, db.tableName)
+	colorYellow("\n%s\n", T("DBStatsSaved", map[string]interface{}{"Hostname": tcping.userInput.hostname, "Path": db.dbPath, "Table": db.tableName}))
 }
 
 // printError prints the err to the stderr and exits with status code 1

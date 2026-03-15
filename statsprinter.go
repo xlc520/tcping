@@ -38,7 +38,7 @@ func newColorPrinter(showTimestamp *bool) *colorPrinter {
 }
 
 func (p *colorPrinter) printStart(hostname string, port uint16) {
-	colorLightCyan("TCPinging %s on port %d\n", hostname, port)
+	colorLightCyan("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
 func (p *colorPrinter) printStatistics(t tcping) {
@@ -51,12 +51,11 @@ func (p *colorPrinter) printStatistics(t tcping) {
 
 	/* general stats */
 	if !t.destIsIP {
-		colorYellow("\n--- %s (%s) TCPing statistics ---\n", t.userInput.hostname, t.userInput.ip)
+		colorYellow("\n%s\n", T("StatsHeaderHostname", map[string]interface{}{"Hostname": t.userInput.hostname, "IP": t.userInput.ip}))
 	} else {
-		colorYellow("\n--- %s TCPing statistics ---\n", t.userInput.hostname)
+		colorYellow("\n%s\n", T("StatsHeaderIP", map[string]interface{}{"Hostname": t.userInput.hostname}))
 	}
-	colorYellow("%d probes transmitted on port %d | ", totalPackets, t.userInput.port)
-	colorYellow("%d received, ", t.totalSuccessfulProbes)
+	colorYellow("%s", T("ProbesTransmitted", map[string]interface{}{"Total": totalPackets, "Port": t.userInput.port, "Received": t.totalSuccessfulProbes}))
 
 	/* packet loss stats */
 	if packetLoss == 0 {
@@ -67,45 +66,45 @@ func (p *colorPrinter) printStatistics(t tcping) {
 		colorRed("%.2f%%", packetLoss)
 	}
 
-	colorYellow(" packet loss\n")
+	colorYellow("%s\n", T("PacketLoss"))
 
 	/* successful packet stats */
-	colorYellow("successful probes:   ")
+	colorYellow("%s", T("SuccessfulProbes"))
 	colorGreen("%d\n", t.totalSuccessfulProbes)
 
 	/* unsuccessful packet stats */
-	colorYellow("unsuccessful probes: ")
+	colorYellow("%s", T("UnsuccessfulProbes"))
 	colorRed("%d\n", t.totalUnsuccessfulProbes)
 
-	colorYellow("last successful probe:   ")
+	colorYellow("%s", T("LastSuccessfulProbe"))
 	if t.lastSuccessfulProbe.IsZero() {
-		colorRed("Never succeeded\n")
+		colorRed("%s\n", T("NeverSucceeded"))
 	} else {
 		colorGreen("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
 	}
 
-	colorYellow("last unsuccessful probe: ")
+	colorYellow("%s", T("LastUnsuccessfulProbe"))
 	if t.lastUnsuccessfulProbe.IsZero() {
-		colorGreen("Never failed\n")
+		colorGreen("%s\n", T("NeverFailed"))
 	} else {
 		colorRed("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
 	}
 
 	/* uptime and downtime stats */
-	colorYellow("total uptime: ")
+	colorYellow("%s", T("TotalUptime"))
 	colorGreen("  %s\n", durationToString(t.totalUptime))
-	colorYellow("total downtime: ")
+	colorYellow("%s", T("TotalDowntime"))
 	colorRed("%s\n", durationToString(t.totalDowntime))
 
 	/* longest uptime stats */
 	if t.longestUptime.duration != 0 {
 		uptime := durationToString(t.longestUptime.duration)
 
-		colorYellow("longest consecutive uptime:   ")
+		colorYellow("%s", T("LongestConsecutiveUptime"))
 		colorGreen("%v ", uptime)
-		colorYellow("from ")
+		colorYellow("%s", T("From"))
 		colorLightBlue("%v ", t.longestUptime.start.Format(timeFormat))
-		colorYellow("to ")
+		colorYellow("%s", T("To"))
 		colorLightBlue("%v\n", t.longestUptime.end.Format(timeFormat))
 	}
 
@@ -113,122 +112,85 @@ func (p *colorPrinter) printStatistics(t tcping) {
 	if t.longestDowntime.duration != 0 {
 		downtime := durationToString(t.longestDowntime.duration)
 
-		colorYellow("longest consecutive downtime: ")
+		colorYellow("%s", T("LongestConsecutiveDowntime"))
 		colorRed("%v ", downtime)
-		colorYellow("from ")
+		colorYellow("%s", T("From"))
 		colorLightBlue("%v ", t.longestDowntime.start.Format(timeFormat))
-		colorYellow("to ")
+		colorYellow("%s", T("To"))
 		colorLightBlue("%v\n", t.longestDowntime.end.Format(timeFormat))
 	}
 
 	/* resolve retry stats */
 	if !t.destIsIP {
-		colorYellow("retried to resolve hostname ")
-		colorRed("%d ", t.retriedHostnameLookups)
-		colorYellow("times\n")
+		colorYellow("%s", T("RetriedResolveHostname"))
+		colorRed("%d", t.retriedHostnameLookups)
+		colorYellow("%s\n", T("Times"))
 
 		if len(t.hostnameChanges) >= 2 {
-			colorYellow("IP address changes:\n")
+			colorYellow("%s\n", T("IPAddressChanges"))
 			for i := 0; i < len(t.hostnameChanges)-1; i++ {
-				colorYellow("  from ")
+				colorYellow("%s", T("IPChangeFrom"))
 				colorRed(t.hostnameChanges[i].Addr.String())
-				colorYellow(" to ")
+				colorYellow(" %s", T("To"))
 				colorGreen(t.hostnameChanges[i+1].Addr.String())
-				colorYellow(" at ")
+				colorYellow(" %s", T("At"))
 				colorLightBlue("%v\n", t.hostnameChanges[i+1].When.Format(timeFormat))
 			}
 		}
 	}
 
 	if t.rttResults.hasResults {
-		colorYellow("rtt ")
-		colorGreen("min")
+		colorYellow("%s", T("RttLabel"))
+		colorGreen("%s", T("RttMin"))
 		colorYellow("/")
-		colorCyan("avg")
+		colorCyan("%s", T("RttAvg"))
 		colorYellow("/")
-		colorRed("max: ")
+		colorRed("%s: ", T("RttMax"))
 		colorGreen("%.3f", t.rttResults.min)
 		colorYellow("/")
 		colorCyan("%.3f", t.rttResults.average)
 		colorYellow("/")
 		colorRed("%.3f", t.rttResults.max)
-		colorYellow(" ms\n")
+		colorYellow("%s\n", T("RttMs"))
 	}
 
-	colorYellow("--------------------------------------\n")
-	colorYellow("TCPing started at: %v\n", t.startTime.Format(timeFormat))
+	colorYellow("%s\n", T("StatsSeparator"))
+	colorYellow("%s\n", T("StartedAt", map[string]interface{}{"Time": t.startTime.Format(timeFormat)}))
 
 	/* If the program was not terminated, no need to show the end time */
 	if !t.endTime.IsZero() {
-		colorYellow("TCPing ended at:   %v\n", t.endTime.Format(timeFormat))
+		colorYellow("%s\n", T("EndedAt", map[string]interface{}{"Time": t.endTime.Format(timeFormat)}))
 	}
 
 	durationTime := time.Time{}.Add(t.totalDowntime + t.totalUptime)
-	colorYellow("duration (HH:MM:SS): %v\n\n", durationTime.Format(hourFormat))
+	colorYellow("%s\n\n", T("DurationHHMMSS", map[string]interface{}{"Duration": durationTime.Format(hourFormat)}))
 }
 
 func (p *colorPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
+	data := probeSuccessData(sourceAddr, userInput, streak, rtt)
+	msg := formatProbeSuccess(data, userInput)
 	timestamp := ""
 	if *p.showTimestamp {
-		timestamp = time.Now().Format(timeFormat)
+		timestamp = time.Now().Format(timeFormat) + " "
 	}
-	if userInput.hostname == "" {
-		if timestamp == "" {
-			if userInput.showSourceAddress {
-				colorLightGreen("Reply from %s on port %d using %s TCP_conn=%d time=%.3f ms\n", userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				colorLightGreen("Reply from %s on port %d TCP_conn=%d time=%.3f ms\n", userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		} else {
-			if userInput.showSourceAddress {
-				colorLightGreen("%s Reply from %s on port %d using %s TCP_conn=%d time=%.3f ms\n", timestamp, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				colorLightGreen("%s Reply from %s on port %d TCP_conn=%d time=%.3f ms\n", timestamp, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		}
-	} else {
-		if timestamp == "" {
-			if userInput.showSourceAddress {
-				colorLightGreen("Reply from %s (%s) on port %d using %s TCP_conn=%d time=%.3f ms\n", userInput.hostname, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				colorLightGreen("Reply from %s (%s) on port %d TCP_conn=%d time=%.3f ms\n", userInput.hostname, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		} else {
-			if userInput.showSourceAddress {
-				colorLightGreen("%s Reply from %s (%s) on port %d using %s TCP_conn=%d time=%.3f ms\n", timestamp, userInput.hostname, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				colorLightGreen("%s Reply from %s (%s) on port %d TCP_conn=%d time=%.3f ms\n", timestamp, userInput.hostname, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		}
-	}
+	colorLightGreen("%s%s\n", timestamp, msg)
 }
 
 func (p *colorPrinter) printProbeFail(userInput userInput, streak uint) {
+	msg := formatProbeFail(userInput, streak)
 	timestamp := ""
 	if *p.showTimestamp {
-		timestamp = time.Now().Format(timeFormat)
+		timestamp = time.Now().Format(timeFormat) + " "
 	}
-	if userInput.hostname == "" {
-		if timestamp == "" {
-			colorRed("No reply from %s on port %d TCP_conn=%d\n", userInput.ip, userInput.port, streak)
-		} else {
-			colorRed("%s No reply from %s on port %d TCP_conn=%d\n", timestamp, userInput.ip, userInput.port, streak)
-		}
-	} else {
-		if timestamp == "" {
-			colorRed("No reply from %s (%s) on port %d TCP_conn=%d\n", userInput.hostname, userInput.ip, userInput.port, streak)
-		} else {
-			colorRed("%s No reply from %s (%s) on port %d TCP_conn=%d\n", timestamp, userInput.hostname, userInput.ip, userInput.port, streak)
-		}
-	}
+	colorRed("%s%s\n", timestamp, msg)
 }
 
 func (p *colorPrinter) printTotalDownTime(downtime time.Duration) {
-	colorYellow("No response received for %s\n", durationToString(downtime))
+	colorYellow("%s\n", T("NoResponseReceived", map[string]interface{}{"Duration": durationToString(downtime)}))
 }
 
 func (p *colorPrinter) printRetryingToResolve(hostname string) {
-	colorLightYellow("retrying to resolve %s\n", hostname)
+	colorLightYellow("%s\n", T("RetryingResolve", map[string]interface{}{"Hostname": hostname}))
 }
 
 func (p *colorPrinter) printInfo(format string, args ...any) {
@@ -240,7 +202,7 @@ func (p *colorPrinter) printError(format string, args ...any) {
 }
 
 func (p *colorPrinter) printVersion() {
-	colorGreen("TCPING version %s\n", version)
+	colorGreen("%s\n", T("Version", map[string]interface{}{"Version": version}))
 }
 
 // MARK: PLAIN PRINTER
@@ -254,7 +216,7 @@ func newPlainPrinter(showTimestamp *bool) *plainPrinter {
 }
 
 func (p *plainPrinter) printStart(hostname string, port uint16) {
-	fmt.Printf("TCPinging %s on port %d\n", hostname, port)
+	fmt.Printf("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
 func (p *plainPrinter) printStatistics(t tcping) {
@@ -267,151 +229,114 @@ func (p *plainPrinter) printStatistics(t tcping) {
 
 	/* general stats */
 	if !t.destIsIP {
-		fmt.Printf("\n--- %s (%s) TCPing statistics ---\n", t.userInput.hostname, t.userInput.ip)
+		fmt.Printf("\n%s\n", T("StatsHeaderHostname", map[string]interface{}{"Hostname": t.userInput.hostname, "IP": t.userInput.ip}))
 	} else {
-		fmt.Printf("\n--- %s TCPing statistics ---\n", t.userInput.hostname)
+		fmt.Printf("\n%s\n", T("StatsHeaderIP", map[string]interface{}{"Hostname": t.userInput.hostname}))
 	}
-	fmt.Printf("%d probes transmitted on port %d | %d received, ", totalPackets, t.userInput.port, t.totalSuccessfulProbes)
+	fmt.Printf("%s", T("ProbesTransmitted", map[string]interface{}{"Total": totalPackets, "Port": t.userInput.port, "Received": t.totalSuccessfulProbes}))
 
 	/* packet loss stats */
-	fmt.Printf("%.2f%% packet loss\n", packetLoss)
+	fmt.Printf("%.2f%%%s\n", packetLoss, T("PacketLoss"))
 
 	/* successful packet stats */
-	fmt.Printf("successful probes:   %d\n", t.totalSuccessfulProbes)
+	fmt.Printf("%s%d\n", T("SuccessfulProbes"), t.totalSuccessfulProbes)
 
 	/* unsuccessful packet stats */
-	fmt.Printf("unsuccessful probes: %d\n", t.totalUnsuccessfulProbes)
+	fmt.Printf("%s%d\n", T("UnsuccessfulProbes"), t.totalUnsuccessfulProbes)
 
-	fmt.Printf("last successful probe:   ")
+	fmt.Printf("%s", T("LastSuccessfulProbe"))
 	if t.lastSuccessfulProbe.IsZero() {
-		fmt.Printf("Never succeeded\n")
+		fmt.Printf("%s\n", T("NeverSucceeded"))
 	} else {
 		fmt.Printf("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
 	}
 
-	fmt.Printf("last unsuccessful probe: ")
+	fmt.Printf("%s", T("LastUnsuccessfulProbe"))
 	if t.lastUnsuccessfulProbe.IsZero() {
-		fmt.Printf("Never failed\n")
+		fmt.Printf("%s\n", T("NeverFailed"))
 	} else {
 		fmt.Printf("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
 	}
 
 	/* uptime and downtime stats */
-	fmt.Printf("total uptime: %s\n", durationToString(t.totalUptime))
-	fmt.Printf("total downtime: %s\n", durationToString(t.totalDowntime))
+	fmt.Printf("%s%s\n", T("TotalUptime"), durationToString(t.totalUptime))
+	fmt.Printf("%s%s\n", T("TotalDowntime"), durationToString(t.totalDowntime))
 
 	/* longest uptime stats */
 	if t.longestUptime.duration != 0 {
 		uptime := durationToString(t.longestUptime.duration)
 
-		fmt.Printf("longest consecutive uptime:   ")
+		fmt.Printf("%s", T("LongestConsecutiveUptime"))
 		fmt.Printf("%v ", uptime)
-		fmt.Printf("from %v ", t.longestUptime.start.Format(timeFormat))
-		fmt.Printf("to %v\n", t.longestUptime.end.Format(timeFormat))
+		fmt.Printf("%s%v ", T("From"), t.longestUptime.start.Format(timeFormat))
+		fmt.Printf("%s%v\n", T("To"), t.longestUptime.end.Format(timeFormat))
 	}
 
 	/* longest downtime stats */
 	if t.longestDowntime.duration != 0 {
 		downtime := durationToString(t.longestDowntime.duration)
 
-		fmt.Printf("longest consecutive downtime: %v ", downtime)
-		fmt.Printf("from %v ", t.longestDowntime.start.Format(timeFormat))
-		fmt.Printf("to %v\n", t.longestDowntime.end.Format(timeFormat))
+		fmt.Printf("%s%v ", T("LongestConsecutiveDowntime"), downtime)
+		fmt.Printf("%s%v ", T("From"), t.longestDowntime.start.Format(timeFormat))
+		fmt.Printf("%s%v\n", T("To"), t.longestDowntime.end.Format(timeFormat))
 	}
 
 	/* resolve retry stats */
 	if !t.destIsIP {
-		fmt.Printf("retried to resolve hostname %d times\n", t.retriedHostnameLookups)
+		fmt.Printf("%s%d%s\n", T("RetriedResolveHostname"), t.retriedHostnameLookups, T("Times"))
 
 		if len(t.hostnameChanges) >= 2 {
-			fmt.Printf("IP address changes:\n")
+			fmt.Printf("%s\n", T("IPAddressChanges"))
 			for i := 0; i < len(t.hostnameChanges)-1; i++ {
-				fmt.Printf("  from %s", t.hostnameChanges[i].Addr.String())
-				fmt.Printf(" to %s", t.hostnameChanges[i+1].Addr.String())
-				fmt.Printf(" at %v\n", t.hostnameChanges[i+1].When.Format(timeFormat))
+				fmt.Printf("%s%s", T("IPChangeFrom"), t.hostnameChanges[i].Addr.String())
+				fmt.Printf(" %s%s", T("To"), t.hostnameChanges[i+1].Addr.String())
+				fmt.Printf(" %s%v\n", T("At"), t.hostnameChanges[i+1].When.Format(timeFormat))
 			}
 		}
 	}
 
 	if t.rttResults.hasResults {
-		fmt.Printf("rtt min/avg/max: ")
-		fmt.Printf("%.3f/%.3f/%.3f ms\n", t.rttResults.min, t.rttResults.average, t.rttResults.max)
+		fmt.Printf("%s%s/%s/%s: ", T("RttLabel"), T("RttMin"), T("RttAvg"), T("RttMax"))
+		fmt.Printf("%.3f/%.3f/%.3f%s\n", t.rttResults.min, t.rttResults.average, t.rttResults.max, T("RttMs"))
 	}
 
-	fmt.Printf("--------------------------------------\n")
-	fmt.Printf("TCPing started at: %v\n", t.startTime.Format(timeFormat))
+	fmt.Printf("%s\n", T("StatsSeparator"))
+	fmt.Printf("%s\n", T("StartedAt", map[string]interface{}{"Time": t.startTime.Format(timeFormat)}))
 
 	/* If the program was not terminated, no need to show the end time */
 	if !t.endTime.IsZero() {
-		fmt.Printf("TCPing ended at:   %v\n", t.endTime.Format(timeFormat))
+		fmt.Printf("%s\n", T("EndedAt", map[string]interface{}{"Time": t.endTime.Format(timeFormat)}))
 	}
 
 	durationTime := time.Time{}.Add(t.totalDowntime + t.totalUptime)
-	fmt.Printf("duration (HH:MM:SS): %v\n\n", durationTime.Format(hourFormat))
+	fmt.Printf("%s\n\n", T("DurationHHMMSS", map[string]interface{}{"Duration": durationTime.Format(hourFormat)}))
 }
 
 func (p *plainPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
+	data := probeSuccessData(sourceAddr, userInput, streak, rtt)
+	msg := formatProbeSuccess(data, userInput)
 	timestamp := ""
 	if *p.showTimestamp {
-		timestamp = time.Now().Format(timeFormat)
+		timestamp = time.Now().Format(timeFormat) + " "
 	}
-	if userInput.hostname == "" {
-		if timestamp == "" {
-			if userInput.showSourceAddress {
-				fmt.Printf("Reply from %s on port %d using %s TCP_conn=%d time=%.3f ms\n", userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				fmt.Printf("Reply from %s on port %d TCP_conn=%d time=%.3f ms\n", userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		} else {
-			if userInput.showSourceAddress {
-				fmt.Printf("%s Reply from %s on port %d using %s TCP_conn=%d time=%.3f ms\n", timestamp, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				fmt.Printf("%s Reply from %s on port %d TCP_conn=%d time=%.3f ms\n", timestamp, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		}
-	} else {
-		if timestamp == "" {
-			if userInput.showSourceAddress {
-				fmt.Printf("Reply from %s (%s) on port %d using %s TCP_conn=%d time=%.3f ms\n", userInput.hostname, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				fmt.Printf("Reply from %s (%s) on port %d TCP_conn=%d time=%.3f ms\n", userInput.hostname, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		} else {
-			if userInput.showSourceAddress {
-				fmt.Printf("%s Reply from %s (%s) on port %d using %s TCP_conn=%d time=%.3f ms\n", timestamp, userInput.hostname, userInput.ip.String(), userInput.port, sourceAddr, streak, rtt)
-			} else {
-				fmt.Printf("%s Reply from %s (%s) on port %d TCP_conn=%d time=%.3f ms\n", timestamp, userInput.hostname, userInput.ip.String(), userInput.port, streak, rtt)
-			}
-		}
-	}
+	fmt.Printf("%s%s\n", timestamp, msg)
 }
 
 func (p *plainPrinter) printProbeFail(userInput userInput, streak uint) {
+	msg := formatProbeFail(userInput, streak)
 	timestamp := ""
 	if *p.showTimestamp {
-		timestamp = time.Now().Format(timeFormat)
+		timestamp = time.Now().Format(timeFormat) + " "
 	}
-	if userInput.hostname == "" {
-		if timestamp == "" {
-			fmt.Printf("No reply from %s on port %d TCP_conn=%d\n", userInput.ip, userInput.port, streak)
-		} else {
-			fmt.Printf("%s No reply from %s on port %d TCP_conn=%d\n", timestamp, userInput.ip, userInput.port, streak)
-		}
-	} else {
-		if timestamp == "" {
-			fmt.Printf("No reply from %s (%s) on port %d TCP_conn=%d\n", userInput.hostname, userInput.ip, userInput.port, streak)
-		} else {
-			fmt.Printf("%s No reply from %s (%s) on port %d TCP_conn=%d\n", timestamp, userInput.hostname, userInput.ip, userInput.port, streak)
-		}
-	}
+	fmt.Printf("%s%s\n", timestamp, msg)
 }
 
 func (p *plainPrinter) printTotalDownTime(downtime time.Duration) {
-	fmt.Printf("No response received for %s\n", durationToString(downtime))
+	fmt.Printf("%s\n", T("NoResponseReceived", map[string]interface{}{"Duration": durationToString(downtime)}))
 }
 
 func (p *plainPrinter) printRetryingToResolve(hostname string) {
-	fmt.Printf("retrying to resolve %s\n", hostname)
+	fmt.Printf("%s\n", T("RetryingResolve", map[string]interface{}{"Hostname": hostname}))
 }
 
 func (p *plainPrinter) printInfo(format string, args ...any) {
@@ -423,7 +348,7 @@ func (p *plainPrinter) printError(format string, args ...any) {
 }
 
 func (p *plainPrinter) printVersion() {
-	fmt.Printf("TCPING version %s\n", version)
+	fmt.Printf("%s\n", T("Version", map[string]interface{}{"Version": version}))
 }
 
 // MARK: JSON PRINTER
@@ -566,7 +491,7 @@ type JSONData struct {
 func (p *jsonPrinter) printStart(hostname string, port uint16) {
 	p.print(JSONData{
 		Type:     startEvent,
-		Message:  fmt.Sprintf("TCPinging %s on port %d", hostname, port),
+		Message:  T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}),
 		Hostname: hostname,
 		Port:     port,
 	})
@@ -593,22 +518,26 @@ func (p *jsonPrinter) printProbeSuccess(sourceAddr string, userInput userInput, 
 		data.LocalAddr = sourceAddr
 	}
 
+	d := map[string]interface{}{
+		"IP":     userInput.ip.String(),
+		"Port":   userInput.port,
+		"RTT":    fmt.Sprintf("%.3f", rtt),
+		"Source": sourceAddr,
+	}
+
 	if userInput.hostname != "" {
 		data.DestIsIP = &f
+		d["Hostname"] = userInput.hostname
 		if userInput.showSourceAddress {
-			data.Message = fmt.Sprintf("Reply from %s (%s) on port %d using %s time=%.3f ms",
-				userInput.hostname, userInput.ip.String(), userInput.port, sourceAddr, rtt)
+			data.Message = T("JsonReplyFromHostnameWithSource", d)
 		} else {
-			data.Message = fmt.Sprintf("Reply from %s (%s) on port %d time=%.3f ms",
-				userInput.hostname, userInput.ip.String(), userInput.port, rtt)
+			data.Message = T("JsonReplyFromHostname", d)
 		}
 	} else {
 		if userInput.showSourceAddress {
-			data.Message = fmt.Sprintf("Reply from %s on port %d using %s time=%.3f ms",
-				userInput.ip.String(), userInput.port, sourceAddr, rtt)
+			data.Message = T("JsonReplyFromIPWithSource", d)
 		} else {
-			data.Message = fmt.Sprintf("Reply from %s on port %d time=%.3f ms",
-				userInput.ip.String(), userInput.port, rtt)
+			data.Message = T("JsonReplyFromIP", d)
 		}
 	}
 
@@ -631,13 +560,17 @@ func (p *jsonPrinter) printProbeFail(userInput userInput, streak uint) {
 		}
 	)
 
+	d := map[string]interface{}{
+		"IP":   userInput.ip.String(),
+		"Port": userInput.port,
+	}
+
 	if userInput.hostname != "" {
 		data.DestIsIP = &f
-		data.Message = fmt.Sprintf("No reply from %s (%s) on port %d",
-			userInput.hostname, userInput.ip.String(), userInput.port)
+		d["Hostname"] = userInput.hostname
+		data.Message = T("JsonNoReplyFromHostname", d)
 	} else {
-		data.Message = fmt.Sprintf("No reply from %s on port %d",
-			userInput.ip.String(), userInput.port)
+		data.Message = T("JsonNoReplyFromIP", d)
 	}
 
 	p.print(data)
@@ -647,7 +580,7 @@ func (p *jsonPrinter) printProbeFail(userInput userInput, streak uint) {
 func (p *jsonPrinter) printStatistics(t tcping) {
 	data := JSONData{
 		Type:     statisticsEvent,
-		Message:  fmt.Sprintf("stats for %s", t.userInput.hostname),
+		Message:  T("JsonStatsMessage", map[string]interface{}{"Hostname": t.userInput.hostname}),
 		Addr:     t.userInput.ip.String(),
 		Hostname: t.userInput.hostname,
 
@@ -713,7 +646,7 @@ func (p *jsonPrinter) printStatistics(t tcping) {
 func (p *jsonPrinter) printTotalDownTime(downtime time.Duration) {
 	p.print(JSONData{
 		Type:          retrySuccessEvent,
-		Message:       fmt.Sprintf("no response received for %s", durationToString(downtime)),
+		Message:       T("JsonNoResponse", map[string]interface{}{"Duration": durationToString(downtime)}),
 		TotalDowntime: downtime.Seconds(),
 	})
 }
@@ -723,7 +656,7 @@ func (p *jsonPrinter) printTotalDownTime(downtime time.Duration) {
 func (p *jsonPrinter) printRetryingToResolve(hostname string) {
 	p.print(JSONData{
 		Type:     retryEvent,
-		Message:  fmt.Sprintf("retrying to resolve %s", hostname),
+		Message:  T("JsonRetrying", map[string]interface{}{"Hostname": hostname}),
 		Hostname: hostname,
 	})
 }
@@ -745,48 +678,97 @@ func (p *jsonPrinter) printError(format string, args ...any) {
 func (p *jsonPrinter) printVersion() {
 	p.print(JSONData{
 		Type:    versionEvent,
-		Message: fmt.Sprintf("TCPING version %s\n", version),
+		Message: T("Version", map[string]interface{}{"Version": version}),
 	})
+}
+
+// MARK: SHARED HELPERS
+
+// probeSuccessData creates template data for probe success messages.
+func probeSuccessData(sourceAddr string, userInput userInput, streak uint, rtt float32) map[string]interface{} {
+	return map[string]interface{}{
+		"IP":       userInput.ip.String(),
+		"Hostname": userInput.hostname,
+		"Port":     userInput.port,
+		"Source":   sourceAddr,
+		"Streak":   streak,
+		"RTT":      fmt.Sprintf("%.3f", rtt),
+	}
+}
+
+// formatProbeSuccess returns a localized probe success message.
+func formatProbeSuccess(data map[string]interface{}, userInput userInput) string {
+	if userInput.hostname != "" {
+		if userInput.showSourceAddress {
+			return T("ReplyFromHostnameWithSource", data)
+		}
+		return T("ReplyFromHostname", data)
+	}
+	if userInput.showSourceAddress {
+		return T("ReplyFromIPWithSource", data)
+	}
+	return T("ReplyFromIP", data)
+}
+
+// formatProbeFail returns a localized probe failure message.
+func formatProbeFail(userInput userInput, streak uint) string {
+	data := map[string]interface{}{
+		"IP":       userInput.ip.String(),
+		"Hostname": userInput.hostname,
+		"Port":     userInput.port,
+		"Streak":   streak,
+	}
+	if userInput.hostname != "" {
+		return T("NoReplyFromHostname", data)
+	}
+	return T("NoReplyFromIP", data)
 }
 
 // durationToString creates a human-readable string for a given duration
 func durationToString(duration time.Duration) string {
-	hours := math.Floor(duration.Hours())
+	hours := int(math.Floor(duration.Hours()))
 	if hours > 0 {
-		duration -= time.Duration(hours * float64(time.Hour))
+		duration -= time.Duration(hours) * time.Hour
 	}
 
-	minutes := math.Floor(duration.Minutes())
+	minutes := int(math.Floor(duration.Minutes()))
 	if minutes > 0 {
-		duration -= time.Duration(minutes * float64(time.Minute))
+		duration -= time.Duration(minutes) * time.Minute
 	}
 
 	seconds := duration.Seconds()
+	intSeconds := int(seconds)
 
 	switch {
 	// Hours
 	case hours >= 2:
-		return fmt.Sprintf("%.0f hours %.0f minutes %.0f seconds", hours, minutes, seconds)
-	case hours == 1 && minutes == 0 && seconds == 0:
-		return fmt.Sprintf("%.0f hour", hours)
+		return Tp("DurHours", hours, map[string]interface{}{"Count": hours}) + " " +
+			Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
+			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
+	case hours == 1 && minutes == 0 && intSeconds == 0:
+		return Tp("DurHours", 1, map[string]interface{}{"Count": 1})
 	case hours == 1:
-		return fmt.Sprintf("%.0f hour %.0f minutes %.0f seconds", hours, minutes, seconds)
+		return Tp("DurHours", 1, map[string]interface{}{"Count": 1}) + " " +
+			Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
+			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
 
 	// Minutes
 	case minutes >= 2:
-		return fmt.Sprintf("%.0f minutes %.0f seconds", minutes, seconds)
-	case minutes == 1 && seconds == 0:
-		return fmt.Sprintf("%.0f minute", minutes)
+		return Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
+			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
+	case minutes == 1 && intSeconds == 0:
+		return Tp("DurMinutes", 1, map[string]interface{}{"Count": 1})
 	case minutes == 1:
-		return fmt.Sprintf("%.0f minute %.0f seconds", minutes, seconds)
+		return Tp("DurMinutes", 1, map[string]interface{}{"Count": 1}) + " " +
+			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
 
 	// Seconds
-	case seconds == 0 || seconds == 1 || seconds >= 1 && seconds < 1.1:
-		return fmt.Sprintf("%.0f second", seconds)
+	case seconds == 0 || seconds == 1 || (seconds >= 1 && seconds < 1.1):
+		return Tp("DurSeconds", 1, map[string]interface{}{"Count": intSeconds})
 	case seconds < 1:
-		return fmt.Sprintf("%.1f seconds", seconds)
+		return T("DurSecondsFrac", map[string]interface{}{"Value": fmt.Sprintf("%.1f", seconds)})
 
 	default:
-		return fmt.Sprintf("%.0f seconds", seconds)
+		return Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
 	}
 }

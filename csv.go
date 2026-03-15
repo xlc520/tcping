@@ -144,12 +144,12 @@ func (cp *csvPrinter) writeRecord(record []string) error {
 }
 
 func (cp *csvPrinter) printStart(hostname string, port uint16) {
-	fmt.Printf("TCPing results for %s on port %d being written to: %s\n", hostname, port, cp.probeFilename)
+	fmt.Printf("%s\n", T("CSVWrittenTo", map[string]interface{}{"Hostname": hostname, "Port": port, "File": cp.probeFilename}))
 }
 
 func (cp *csvPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
 	record := []string{
-		"Reply",
+		T("CSVReply"),
 		userInput.hostname,
 		userInput.ip.String(),
 		fmt.Sprint(userInput.port),
@@ -168,7 +168,7 @@ func (cp *csvPrinter) printProbeSuccess(sourceAddr string, userInput userInput, 
 
 func (cp *csvPrinter) printProbeFail(userInput userInput, streak uint) {
 	record := []string{
-		"No reply",
+		T("CSVNoReply"),
 		userInput.hostname,
 		userInput.ip.String(),
 		fmt.Sprint(userInput.port),
@@ -187,7 +187,7 @@ func (cp *csvPrinter) printProbeFail(userInput userInput, streak uint) {
 
 func (cp *csvPrinter) printRetryingToResolve(hostname string) {
 	record := []string{
-		"Resolving",
+		T("CSVResolving"),
 		hostname,
 		"",
 		"",
@@ -275,13 +275,13 @@ func (cp *csvPrinter) printStatistics(t tcping) {
 	}
 
 	if t.lastSuccessfulProbe.IsZero() {
-		statistics = append(statistics, []string{"Last Successful Probe", "Never succeeded"})
+		statistics = append(statistics, []string{"Last Successful Probe", T("NeverSucceeded")})
 	} else {
 		statistics = append(statistics, []string{"Last Successful Probe", t.lastSuccessfulProbe.Format(timeFormat)})
 	}
 
 	if t.lastUnsuccessfulProbe.IsZero() {
-		statistics = append(statistics, []string{"Last Unsuccessful Probe", "Never failed"})
+		statistics = append(statistics, []string{"Last Unsuccessful Probe", T("NeverFailed")})
 	} else {
 		statistics = append(statistics, []string{"Last Unsuccessful Probe", t.lastUnsuccessfulProbe.Format(timeFormat)})
 	}
@@ -343,7 +343,7 @@ func (cp *csvPrinter) printStatistics(t tcping) {
 		}
 	}
 
-	fmt.Printf("TCPing statistics written to: %s\n", cp.statsFilename)
+	fmt.Printf("%s\n", T("CSVStatsWritten", map[string]interface{}{"File": cp.statsFilename}))
 }
 
 // Satisfying remaining printer interface methods

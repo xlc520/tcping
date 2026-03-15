@@ -1,0 +1,326 @@
+{
+  "TCPinging": {
+    "other": "TCPinging {{.Hostname}} on port {{.Port}}"
+  },
+  "ReplyFromIP": {
+    "other": "Reply from {{.IP}} on port {{.Port}} TCP_conn={{.Streak}} time={{.RTT}} ms"
+  },
+  "ReplyFromIPWithSource": {
+    "other": "Reply from {{.IP}} on port {{.Port}} using {{.Source}} TCP_conn={{.Streak}} time={{.RTT}} ms"
+  },
+  "ReplyFromHostname": {
+    "other": "Reply from {{.Hostname}} ({{.IP}}) on port {{.Port}} TCP_conn={{.Streak}} time={{.RTT}} ms"
+  },
+  "ReplyFromHostnameWithSource": {
+    "other": "Reply from {{.Hostname}} ({{.IP}}) on port {{.Port}} using {{.Source}} TCP_conn={{.Streak}} time={{.RTT}} ms"
+  },
+  "NoReplyFromIP": {
+    "other": "No reply from {{.IP}} on port {{.Port}} TCP_conn={{.Streak}}"
+  },
+  "NoReplyFromHostname": {
+    "other": "No reply from {{.Hostname}} ({{.IP}}) on port {{.Port}} TCP_conn={{.Streak}}"
+  },
+  "NoResponseReceived": {
+    "other": "No response received for {{.Duration}}"
+  },
+  "RetryingResolve": {
+    "other": "retrying to resolve {{.Hostname}}"
+  },
+  "StatsHeaderHostname": {
+    "other": "--- {{.Hostname}} ({{.IP}}) TCPing statistics ---"
+  },
+  "StatsHeaderIP": {
+    "other": "--- {{.Hostname}} TCPing statistics ---"
+  },
+  "ProbesTransmitted": {
+    "other": "{{.Total}} probes transmitted on port {{.Port}} | {{.Received}} received, "
+  },
+  "PacketLoss": {
+    "other": " packet loss"
+  },
+  "SuccessfulProbes": {
+    "other": "successful probes:   "
+  },
+  "UnsuccessfulProbes": {
+    "other": "unsuccessful probes: "
+  },
+  "LastSuccessfulProbe": {
+    "other": "last successful probe:   "
+  },
+  "LastUnsuccessfulProbe": {
+    "other": "last unsuccessful probe: "
+  },
+  "NeverSucceeded": {
+    "other": "Never succeeded"
+  },
+  "NeverFailed": {
+    "other": "Never failed"
+  },
+  "TotalUptime": {
+    "other": "total uptime: "
+  },
+  "TotalDowntime": {
+    "other": "total downtime: "
+  },
+  "LongestConsecutiveUptime": {
+    "other": "longest consecutive uptime:   "
+  },
+  "LongestConsecutiveDowntime": {
+    "other": "longest consecutive downtime: "
+  },
+  "From": {
+    "other": "from "
+  },
+  "To": {
+    "other": "to "
+  },
+  "At": {
+    "other": "at "
+  },
+  "RetriedResolveHostname": {
+    "other": "retried to resolve hostname "
+  },
+  "Times": {
+    "other": " times"
+  },
+  "IPAddressChanges": {
+    "other": "IP address changes:"
+  },
+  "IPChangeFrom": {
+    "other": "  from "
+  },
+  "RttLabel": {
+    "other": "rtt "
+  },
+  "RttMin": {
+    "other": "min"
+  },
+  "RttAvg": {
+    "other": "avg"
+  },
+  "RttMax": {
+    "other": "max"
+  },
+  "RttMs": {
+    "other": " ms"
+  },
+  "StatsSeparator": {
+    "other": "--------------------------------------"
+  },
+  "StartedAt": {
+    "other": "TCPing started at: {{.Time}}"
+  },
+  "EndedAt": {
+    "other": "TCPing ended at:   {{.Time}}"
+  },
+  "DurationHHMMSS": {
+    "other": "duration (HH:MM:SS): {{.Duration}}"
+  },
+  "Version": {
+    "other": "TCPING version {{.Version}}"
+  },
+  "JsonStatsMessage": {
+    "other": "stats for {{.Hostname}}"
+  },
+  "JsonNoResponse": {
+    "other": "no response received for {{.Duration}}"
+  },
+  "JsonRetrying": {
+    "other": "retrying to resolve {{.Hostname}}"
+  },
+  "UsageHeader": {
+    "other": "TCPING version {{.Version}}"
+  },
+  "UsageTryRunning": {
+    "other": "Try running {{.Name}} like:"
+  },
+  "UsageHostPort": {
+    "other": "{{.Name}} <hostname/ip> <port number>. For example:"
+  },
+  "UsageExample": {
+    "other": "{{.Name}} www.example.com 443"
+  },
+  "UsageColonFormat": {
+    "other": "Or use the <hostname/ip:port> format:"
+  },
+  "UsageColonExample": {
+    "other": "{{.Name}} www.example.com:443"
+  },
+  "UsageOptionalFlags": {
+    "other": "[optional flags]"
+  },
+  "PrettyNoEffect": {
+    "other": "--pretty has no effect without the -j flag."
+  },
+  "ErrOnlyOneIPVersion": {
+    "other": "Only one IP version can be specified"
+  },
+  "ErrInvalidPort": {
+    "other": "Invalid port number: {{.Port}}"
+  },
+  "ErrPortRange": {
+    "other": "Port should be in 1..65535 range"
+  },
+  "ErrWaitInterval": {
+    "other": "Wait interval should be more than 2 ms"
+  },
+  "ErrInterfaceNotFound": {
+    "other": "Interface {{.Name}} not found"
+  },
+  "ErrInterfaceAddresses": {
+    "other": "Unable to get Interface addresses"
+  },
+  "ErrInterfaceIP": {
+    "other": "Unable to get Interface's IP Address"
+  },
+  "ErrFailedResolve": {
+    "other": "Failed to resolve {{.Hostname}}: {{.Error}}"
+  },
+  "ErrFailedIPv4": {
+    "other": "Failed to find IPv4 address for {{.Hostname}}"
+  },
+  "ErrFailedIPv6": {
+    "other": "Failed to find IPv6 address for {{.Hostname}}"
+  },
+  "ErrCheckUpdates": {
+    "other": "Failed to check for updates {{.Error}}"
+  },
+  "ErrCheckUpdatesVersion": {
+    "other": "Failed to check for updates. The version name does not match the rule: {{.Tag}}"
+  },
+  "ErrCreateCSV": {
+    "other": "Failed to create CSV file: {{.Error}}"
+  },
+  "ErrDBCreate": {
+    "other": "Error while creating the database {{.Path}}: {{.Error}}"
+  },
+  "ErrDBWrite": {
+    "other": "Error writing to the database {{.Path}}\nerr: {{.Error}}"
+  },
+  "ErrDBWriteStats": {
+    "other": "Error while writing stats to the database {{.Path}}\nerr: {{.Error}}"
+  },
+  "ErrDBWriteHostnameChanges": {
+    "other": "Error while writing hostname changes to the database {{.Path}}\nerr: {{.Error}}"
+  },
+  "NewerVersion": {
+    "other": "Found newer version {{.Version}}"
+  },
+  "UpdateURL": {
+    "other": "Please update TCPING from the URL below:"
+  },
+  "CurrentNewer": {
+    "other": "Current version {{.Current}} is newer than the latest release {{.Latest}}"
+  },
+  "LatestVersion": {
+    "other": "You have the latest version: {{.Version}}"
+  },
+  "DBStatsSaved": {
+    "other": "Statistics for {{.Hostname}} have been saved to {{.Path}} in the table {{.Table}}"
+  },
+  "CSVWrittenTo": {
+    "other": "TCPing results for {{.Hostname}} on port {{.Port}} being written to: {{.File}}"
+  },
+  "CSVStatsWritten": {
+    "other": "TCPing statistics written to: {{.File}}"
+  },
+  "CSVReply": {
+    "other": "Reply"
+  },
+  "CSVNoReply": {
+    "other": "No reply"
+  },
+  "CSVResolving": {
+    "other": "Resolving"
+  },
+  "FlagIPv4": {
+    "other": "only use IPv4."
+  },
+  "FlagIPv6": {
+    "other": "only use IPv6."
+  },
+  "FlagRetryResolve": {
+    "other": "retry resolving target's hostname after <n> number of failed probes. e.g. -r 10 to retry after 10 failed probes."
+  },
+  "FlagCount": {
+    "other": "stop after <n> probes, regardless of the result. Default is 4. Set to 0 for unlimited probes."
+  },
+  "FlagJSON": {
+    "other": "output in JSON format."
+  },
+  "FlagPretty": {
+    "other": "use indentation when using json output format. No effect without the '-j' flag."
+  },
+  "FlagNoColor": {
+    "other": "do not colorize output."
+  },
+  "FlagTimestamp": {
+    "other": "show timestamp in output."
+  },
+  "FlagCSV": {
+    "other": "path and file name to store tcping output to CSV file...If user prompts for stats, it will be saved to a file with the same name and _stats appended."
+  },
+  "FlagVersion": {
+    "other": "show version."
+  },
+  "FlagCheckUpdates": {
+    "other": "check for updates and exit."
+  },
+  "FlagInterval": {
+    "other": "interval between sending probes. Real number allowed with dot as a decimal separator. The default is one second"
+  },
+  "FlagTimeout": {
+    "other": "time to wait for a response, in seconds. Real number allowed. 0 means infinite timeout."
+  },
+  "FlagDB": {
+    "other": "path and file name to store tcping output to sqlite database."
+  },
+  "FlagInterface": {
+    "other": "interface name or address."
+  },
+  "FlagSourceAddress": {
+    "other": "Show source address and port used for probes."
+  },
+  "FlagFailuresOnly": {
+    "other": "Show only the failed probes."
+  },
+  "FlagHelp": {
+    "other": "show help message."
+  },
+  "FlagLang": {
+    "other": "set display language (e.g. en, zh-CN)."
+  },
+  "DurHours": {
+    "one": "{{.Count}} hour",
+    "other": "{{.Count}} hours"
+  },
+  "DurMinutes": {
+    "one": "{{.Count}} minute",
+    "other": "{{.Count}} minutes"
+  },
+  "DurSeconds": {
+    "one": "{{.Count}} second",
+    "other": "{{.Count}} seconds"
+  },
+  "DurSecondsFrac": {
+    "other": "{{.Value}} seconds"
+  },
+  "JsonReplyFromIP": {
+    "other": "Reply from {{.IP}} on port {{.Port}} time={{.RTT}} ms"
+  },
+  "JsonReplyFromIPWithSource": {
+    "other": "Reply from {{.IP}} on port {{.Port}} using {{.Source}} time={{.RTT}} ms"
+  },
+  "JsonReplyFromHostname": {
+    "other": "Reply from {{.Hostname}} ({{.IP}}) on port {{.Port}} time={{.RTT}} ms"
+  },
+  "JsonReplyFromHostnameWithSource": {
+    "other": "Reply from {{.Hostname}} ({{.IP}}) on port {{.Port}} using {{.Source}} time={{.RTT}} ms"
+  },
+  "JsonNoReplyFromIP": {
+    "other": "No reply from {{.IP}} on port {{.Port}}"
+  },
+  "JsonNoReplyFromHostname": {
+    "other": "No reply from {{.Hostname}} ({{.IP}}) on port {{.Port}}"
+  }
+}
