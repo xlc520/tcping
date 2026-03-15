@@ -2,7 +2,7 @@ package main
 
 import "time"
 
-var version = "" // set at compile time
+var version = "" // 编译时设置
 
 func main() {
 	tcping := &tcping{}

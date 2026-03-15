@@ -1,4 +1,4 @@
-// db.go outputs data in sqlite3 format
+// db.go 以 sqlite3 格式输出数据
 package main
 
 import (
@@ -26,7 +26,7 @@ const (
 	tableSchema = `
 CREATE TABLE %s (
     id INTEGER PRIMARY KEY,
-    event_type TEXT NOT NULL, -- for the data type eg. statistics, hostname change
+    event_type TEXT NOT NULL, -- 事件类型，例如 statistics、hostname change
     timestamp DATETIME,
     addr TEXT,
     sourceAddr TEXT,
@@ -45,8 +45,8 @@ CREATE TABLE %s (
     start_time DATETIME,
     end_time DATETIME,
 
-	never_succeed_probe INTEGER, -- value will be 1 if a probe never succeeded
-	never_failed_probe INTEGER, -- value will be 1 if a probe never failed
+	never_succeed_probe INTEGER, -- 若探测从未成功，该值为 1
+	never_failed_probe INTEGER, -- 若探测从未失败，该值为 1
     last_successful_probe DATETIME,
     last_unsuccessful_probe DATETIME,
 
@@ -67,7 +67,7 @@ CREATE TABLE %s (
     total_downtime TEXT
 );`
 
-	// %s will be replaced by the table name
+	// %s 将被替换为表名。
 	statSaveSchema = `INSERT INTO %s (
 	event_type,
 	timestamp,
@@ -100,7 +100,7 @@ CREATE TABLE %s (
 	total_duration) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`
 )
 
-// newDB creates a newDB with the given path and returns a pointer to the `database` struct
+// newDB 使用给定路径创建数据库，并返回 database 指针。
 func newDB(dbPath string, args []string) *database {
 	tableName := newTableName(args)
 	tableSchema := fmt.Sprintf(tableSchema, tableName)
@@ -119,9 +119,9 @@ func newDB(dbPath string, args []string) *database {
 	return &database{conn, dbPath, tableName}
 }
 
-// newTableName will return correctly formatted table name
-// formatting the table name as "example_com_port_hour_minute_sec_day_month_year"
-// table name can't have '.','-' and can't start with numbers
+// newTableName 返回格式化后的表名。
+// 表名格式为 "example_com_port_hour_minute_sec_day_month_year"。
+// 表名不能包含 '.'、'-'，且不能以数字开头。
 func newTableName(args []string) string {
 	sanitizedHost := strings.ReplaceAll(args[0], ".", "_")
 	sanitizedHost = strings.ReplaceAll(sanitizedHost, "-", "_")
@@ -134,7 +134,7 @@ func newTableName(args []string) string {
 	return tableName
 }
 
-// saveStats saves stats to the database with proper formatting
+// saveStats 将统计数据按格式写入数据库。
 func (db *database) saveStats(tcping tcping) error {
 	totalPackets := tcping.totalSuccessfulProbes + tcping.totalUnsuccessfulProbes
 	packetLoss := (float32(tcping.totalUnsuccessfulProbes) / float32(totalPackets)) * 100
@@ -142,9 +142,7 @@ func (db *database) saveStats(tcping tcping) error {
 		packetLoss = 0
 	}
 
-	// If the time is zero, that means it never failed.
-	// In this case, the time should be empty instead of "0001-01-01 00:00:00".
-	// Rather, it should be left empty.
+	// 若时间为零，说明从未失败，此时应写空值而非 "0001-01-01 00:00:00"。
 	lastSuccessfulProbe := tcping.lastSuccessfulProbe.Format(timeFormat)
 	var neverSucceedProbe, neverFailedProbe bool
 	if tcping.lastSuccessfulProbe.IsZero() {
@@ -157,7 +155,7 @@ func (db *database) saveStats(tcping tcping) error {
 		neverFailedProbe = true
 	}
 
-	// if the longest uptime is empty, then the column should also be empty
+	// 若最长在线为空，则对应列也应为空。
 	var longestUptimeDuration, longestUptimeStart, longestUptimeEnd string
 	var longestDowntimeDuration, longestDowntimeStart, longestDowntimeEnd string
 	longestUptimeDuration = "0s"
@@ -182,9 +180,9 @@ func (db *database) saveStats(tcping tcping) error {
 		totalDuration = tcping.endTime.Sub(tcping.startTime).String()
 	}
 
-	// TODO: Find a clean way to include source address
-	// other printers utilize printProbeSuccess which takes the net.Conn
-	// whereas DB is having its own way
+	// TODO: 寻找更整洁的方式写入源地址。
+	// 其他打印器使用 printProbeSuccess 并传入 net.Conn，
+	// 而 DB 采用了自己的方式。
 	args := []interface{}{
 		eventTypeStatistics,
 		time.Now().Format(timeFormat),
@@ -224,10 +222,10 @@ func (db *database) saveStats(tcping tcping) error {
 	)
 }
 
-// saveHostNameChang saves the hostname changes
-// in multiple rows with event_type = eventTypeHostnameChange
+// saveHostNameChange 保存主机名变更记录。
+// 以 event_type = eventTypeHostnameChange 写入多行数据。
 func (db *database) saveHostNameChange(h []hostnameChange) error {
-	// %s will be replaced by the table name
+	// %s 将被替换为表名。
 	schema := `INSERT INTO %s
 	(event_type, hostname_changed_to, hostname_change_time)
 	VALUES (?, ?, ?)`
@@ -246,22 +244,21 @@ func (db *database) saveHostNameChange(h []hostnameChange) error {
 	return nil
 }
 
-// printStart will let the user know the program is running by
-// printing a msg with the hostname, and port number to stdout
+// printStart 通过输出主机名和端口提示程序正在运行。
 func (db *database) printStart(hostname string, port uint16) {
 	fmt.Printf("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
-// printStatistics saves the statistics to the given database
-// calls stat.printer.printError() on err
+// printStatistics 将统计信息保存到指定数据库。
+// 出错时调用 stat.printer.printError()。
 func (db *database) printStatistics(tcping tcping) {
 	err := db.saveStats(tcping)
 	if err != nil {
 		db.printError("\n%s", T("ErrDBWriteStats", map[string]interface{}{"Path": db.dbPath, "Error": err}))
 	}
 
-	// Hostname changes should be written during the final call.
-	// If the endTime is 0, it indicates that this is not the last call.
+	// 主机名变更应在最后一次调用时写入。
+	// 若 endTime 为 0，说明这不是最后一次调用。
 	if !tcping.endTime.IsZero() {
 		err = db.saveHostNameChange(tcping.hostnameChanges)
 		if err != nil {
@@ -272,13 +269,13 @@ func (db *database) printStatistics(tcping tcping) {
 	colorYellow("\n%s\n", T("DBStatsSaved", map[string]interface{}{"Hostname": tcping.userInput.hostname, "Path": db.dbPath, "Table": db.tableName}))
 }
 
-// printError prints the err to the stderr and exits with status code 1
+// printError 将错误输出到 stderr 并以状态码 1 退出。
 func (db *database) printError(format string, args ...any) {
 	fmt.Fprintf(os.Stderr, format, args...)
 	os.Exit(1)
 }
 
-// Satisfying the "printer" interface.
+// 满足 "printer" 接口。
 func (db *database) printProbeSuccess(_ string, _ userInput, _ uint, _ float32) {}
 func (db *database) printProbeFail(_ userInput, _ uint)                         {}
 func (db *database) printRetryingToResolve(_ string)                            {}

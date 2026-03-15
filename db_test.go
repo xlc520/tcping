@@ -30,7 +30,7 @@ func TestNewDBTableCreation(t *testing.T) {
 }
 
 func TestDbSaveStats(t *testing.T) {
-	// There are many fields, so many things could go wrong; that's why this elaborate test.
+	// 字段很多，容易出错，所以需要此详细测试。
 	arg := []string{"localhost", "8001"}
 	db := newDB(":memory:", arg)
 	t.Log(db.tableName)
@@ -114,7 +114,7 @@ FROM ` + fmt.Sprintf("%s WHERE event_type = '%s'", db.tableName, eventTypeStatis
 		lastSuccessfulProbe, err = time.Parse(timeFormat, stmt.ColumnText(9))
 		isNil(t, err)
 		// last_unsuccessful_probe
-		Equals(t, "", stmt.ColumnText(10)) // simulating never failed
+		Equals(t, "", stmt.ColumnText(10)) // 模拟从未失败
 		// isNil(t, err)
 		// total_packets
 		totalPackets = uint(stmt.ColumnInt(11))
@@ -200,16 +200,16 @@ FROM ` + fmt.Sprintf("%s WHERE event_type = '%s'", db.tableName, eventTypeStatis
 }
 
 func TestSaveHostname(t *testing.T) {
-	// There are many fields, so many things could go wrong; that's why this elaborate test.
+	// 字段很多，容易出错，所以需要此详细测试。
 	arg := []string{"local-.host", "8001"}
 	db := newDB(":memory:", arg)
 	defer db.conn.Close()
 
-	// Test if hostName is sanitized correctly
+	// 测试主机名是否被正确清洗
 	expectedTableName := fmt.Sprintf("%s_%s_%s", "local__host", "8001", time.Now().Format("15_04_05_01_02_2006"))
 	Equals(t, db.tableName, expectedTableName)
 
-	// Ensure the table is created correctly
+	// 确保表被正确创建
 	dropQuery := fmt.Sprintf("DROP TABLE IF EXISTS %s;", db.tableName)
 	err := sqlitex.Execute(db.conn, dropQuery, nil)
 	isNil(t, err)
@@ -223,7 +223,7 @@ func TestSaveHostname(t *testing.T) {
 	err = db.saveHostNameChange(stat.hostnameChanges)
 	isNil(t, err)
 
-	// testing the host names if they are properly written
+	// 测试主机名是否被正确写入
 	query := `SELECT
 		hostname_changed_to, hostname_change_time
 		FROM ` + fmt.Sprintf("%s WHERE event_type IS '%s';", db.tableName, eventTypeHostnameChange)
@@ -268,7 +268,7 @@ func mockStats() tcping {
 		startTime:           time.Now(),
 		endTime:             time.Now().Add(10 * time.Minute),
 		lastSuccessfulProbe: time.Now().Add(1 * time.Minute),
-		// lastUnsuccessfulProbe is left with the default value "0" to simulate no probe failed
+		// lastUnsuccessfulProbe 留为默认值 "0"，用于模拟从未失败
 		retriedHostnameLookups: 10,
 		longestUptime: longestTime{
 			start:    time.Now().Add(20 * time.Second),
@@ -301,8 +301,8 @@ func mockStats() tcping {
 	return stat
 }
 
-// Equals compares two values.
-// This is for avoiding code duplications.
+// Equals 用于比较两个值。
+// 这样可以避免重复代码。
 func Equals[T comparable](t *testing.T, value, want T) {
 	t.Helper()
 	if want != value {
@@ -311,7 +311,7 @@ func Equals[T comparable](t *testing.T, value, want T) {
 	}
 }
 
-// isNil compares a value to nil, in some cases you may need to do `Equals(t, value, nil)`
+// isNil 用于将值与 nil 比较，在某些情况下你可能需要用 `Equals(t, value, nil)`。
 func isNil(t *testing.T, value any) {
 	t.Helper()
 
@@ -321,11 +321,11 @@ func isNil(t *testing.T, value any) {
 	}
 }
 
-// toFixedFloat takes in a float and the precision number
-// and will round it to that specified precision
-// works for small numbers
+// toFixedFloat 接收浮点数与精度参数，
+// 并按指定精度四舍五入。
+// 适用于较小的数值。
 //
-// example: toFixedFloat(3.14159, 3) -> 3.142
+// 例如：toFixedFloat(3.14159, 3) -> 3.142
 func toFixedFloat(input float32, precision int) float32 {
 	num := float64(input)
 	round := func(num float64) int {

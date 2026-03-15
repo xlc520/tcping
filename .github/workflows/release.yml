@@ -1,0 +1,87 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version'
+        required: false
+        default: 'v0.0.0'
+      latest:
+        description: 'Latest'
+        required: false
+        default: 'true'
+      prerelease:
+        description: 'Prerelease'
+        required: false
+        default: 'false'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Build release artifacts
+        run: make VERSION=${{ github.event.inputs.version }} release
+
+      - name: List Artifacts
+        run: ls -R output
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: output/
+
+  Release:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: release-artifacts
+
+      - name: Display structure of downloaded files
+        run: ls -R release-artifacts
+
+      - name: Release
+        uses: ncipollo/release-action@v1
+        with:
+          name: ${{ github.event.inputs.version }}
+          tag: ${{ github.event.inputs.version }}
+          body: ${{ github.event.inputs.version }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          makeLatest: ${{ github.event.inputs.latest }}
+          prerelease: ${{ github.event.inputs.prerelease }}
+          allowUpdates: true
+          artifacts: >
+            release-artifacts/tcping-freebsd-amd64-static.tar.gz,
+            release-artifacts/tcping-freebsd-amd64-dynamic.tar.gz,
+            release-artifacts/tcping-freebsd-arm64-static.tar.gz,
+            release-artifacts/tcping-freebsd-arm64-dynamic.tar.gz,
+            release-artifacts/tcping-linux-amd64-static.tar.gz,
+            release-artifacts/tcping-linux-amd64-dynamic.tar.gz,
+            release-artifacts/tcping-linux-arm64-static.tar.gz,
+            release-artifacts/tcping-linux-arm64-dynamic.tar.gz,
+            release-artifacts/tcping-darwin-amd64-static.tar.gz,
+            release-artifacts/tcping-darwin-amd64-dynamic.tar.gz,
+            release-artifacts/tcping-darwin-arm64-static.tar.gz,
+            release-artifacts/tcping-darwin-arm64-dynamic.tar.gz,
+            release-artifacts/tcping-windows-amd64-static.zip,
+            release-artifacts/tcping-windows-amd64-dynamic.zip,
+            release-artifacts/tcping-windows-arm64-static.zip,
+            release-artifacts/tcping-windows-arm64-dynamic.zip,
+            release-artifacts/tcping-amd64.deb,
+            release-artifacts/tcping-arm64.deb

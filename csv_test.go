@@ -38,7 +38,7 @@ func TestWriteRecord(t *testing.T) {
 	err = cp.writeRecord(record)
 	assert.NoError(t, err)
 
-	// Verify the record is written
+	// 验证记录已写入
 	file, err := os.Open(dataFilename)
 	assert.NoError(t, err)
 	defer file.Close()
@@ -52,7 +52,7 @@ func TestWriteRecord(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, record, readRecord)
 
-	// Cleanup
+	// 清理
 	cp.cleanup()
 	os.Remove(dataFilename)
 	os.Remove(cp.statsFilename)
@@ -107,7 +107,7 @@ func TestCleanup(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, cp)
 
-	// Call printStatistics to ensure the stats file is created
+	// 调用 printStatistics 确保创建统计文件
 	tcping := tcping{
 		totalSuccessfulProbes:   1,
 		totalUnsuccessfulProbes: 0,
@@ -116,17 +116,17 @@ func TestCleanup(t *testing.T) {
 	}
 	cp.printStatistics(tcping)
 
-	// Perform cleanup
+	// 执行清理
 	cp.cleanup()
 
-	// Verify files are closed and flushed
+	// 验证文件已关闭并刷新
 	_, err = os.Stat(dataFilename)
 	assert.NoError(t, err)
 
 	_, err = os.Stat(cp.statsFilename)
 	assert.NoError(t, err)
 
-	// Cleanup files
+	// 清理文件
 	os.Remove(dataFilename)
 	os.Remove(cp.statsFilename)
 }

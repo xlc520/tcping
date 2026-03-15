@@ -1,4 +1,4 @@
-// statsprinter.go contains the logic for printing information
+// statsprinter.go 包含打印信息的逻辑
 package main
 
 import (
@@ -16,7 +16,7 @@ const (
 	hourFormat = "15:04:05"
 )
 
-// MARK: COLOR PRINTER
+// 标记：彩色打印器
 
 var (
 	colorYellow      = color.Yellow.Printf
@@ -33,14 +33,17 @@ type colorPrinter struct {
 	showTimestamp *bool
 }
 
+// newColorPrinter 创建彩色打印器。
 func newColorPrinter(showTimestamp *bool) *colorPrinter {
 	return &colorPrinter{showTimestamp: showTimestamp}
 }
 
+// printStart 在开始探测前打印初始消息。
 func (p *colorPrinter) printStart(hostname string, port uint16) {
 	colorLightCyan("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
+// printStatistics 打印统计信息。
 func (p *colorPrinter) printStatistics(t tcping) {
 	totalPackets := t.totalSuccessfulProbes + t.totalUnsuccessfulProbes
 	packetLoss := (float32(t.totalUnsuccessfulProbes) / float32(totalPackets)) * 100
@@ -49,7 +52,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 		packetLoss = 0
 	}
 
-	/* general stats */
+	/* 通用统计 */
 	if !t.destIsIP {
 		colorYellow("\n%s\n", T("StatsHeaderHostname", map[string]interface{}{"Hostname": t.userInput.hostname, "IP": t.userInput.ip}))
 	} else {
@@ -57,7 +60,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 	}
 	colorYellow("%s", T("ProbesTransmitted", map[string]interface{}{"Total": totalPackets, "Port": t.userInput.port, "Received": t.totalSuccessfulProbes}))
 
-	/* packet loss stats */
+	/* 丢包统计 */
 	if packetLoss == 0 {
 		colorGreen("%.2f%%", packetLoss)
 	} else if packetLoss > 0 && packetLoss <= 30 {
@@ -68,11 +71,11 @@ func (p *colorPrinter) printStatistics(t tcping) {
 
 	colorYellow("%s\n", T("PacketLoss"))
 
-	/* successful packet stats */
+	/* 成功探测统计 */
 	colorYellow("%s", T("SuccessfulProbes"))
 	colorGreen("%d\n", t.totalSuccessfulProbes)
 
-	/* unsuccessful packet stats */
+	/* 失败探测统计 */
 	colorYellow("%s", T("UnsuccessfulProbes"))
 	colorRed("%d\n", t.totalUnsuccessfulProbes)
 
@@ -90,13 +93,13 @@ func (p *colorPrinter) printStatistics(t tcping) {
 		colorRed("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
 	}
 
-	/* uptime and downtime stats */
+	/* 在线与离线统计 */
 	colorYellow("%s", T("TotalUptime"))
 	colorGreen("  %s\n", durationToString(t.totalUptime))
 	colorYellow("%s", T("TotalDowntime"))
 	colorRed("%s\n", durationToString(t.totalDowntime))
 
-	/* longest uptime stats */
+	/* 最长在线统计 */
 	if t.longestUptime.duration != 0 {
 		uptime := durationToString(t.longestUptime.duration)
 
@@ -108,7 +111,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 		colorLightBlue("%v\n", t.longestUptime.end.Format(timeFormat))
 	}
 
-	/* longest downtime stats */
+	/* 最长离线统计 */
 	if t.longestDowntime.duration != 0 {
 		downtime := durationToString(t.longestDowntime.duration)
 
@@ -120,7 +123,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 		colorLightBlue("%v\n", t.longestDowntime.end.Format(timeFormat))
 	}
 
-	/* resolve retry stats */
+	/* 解析重试统计 */
 	if !t.destIsIP {
 		colorYellow("%s", T("RetriedResolveHostname"))
 		colorRed("%d", t.retriedHostnameLookups)
@@ -157,7 +160,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 	colorYellow("%s\n", T("StatsSeparator"))
 	colorYellow("%s\n", T("StartedAt", map[string]interface{}{"Time": t.startTime.Format(timeFormat)}))
 
-	/* If the program was not terminated, no need to show the end time */
+	/* 如果程序未终止，则无需显示结束时间 */
 	if !t.endTime.IsZero() {
 		colorYellow("%s\n", T("EndedAt", map[string]interface{}{"Time": t.endTime.Format(timeFormat)}))
 	}
@@ -166,6 +169,7 @@ func (p *colorPrinter) printStatistics(t tcping) {
 	colorYellow("%s\n\n", T("DurationHHMMSS", map[string]interface{}{"Duration": durationTime.Format(hourFormat)}))
 }
 
+// printProbeSuccess 打印一次成功探测结果。
 func (p *colorPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
 	data := probeSuccessData(sourceAddr, userInput, streak, rtt)
 	msg := formatProbeSuccess(data, userInput)
@@ -176,6 +180,7 @@ func (p *colorPrinter) printProbeSuccess(sourceAddr string, userInput userInput,
 	colorLightGreen("%s%s\n", timestamp, msg)
 }
 
+// printProbeFail 打印一次失败探测结果。
 func (p *colorPrinter) printProbeFail(userInput userInput, streak uint) {
 	msg := formatProbeFail(userInput, streak)
 	timestamp := ""
@@ -185,40 +190,48 @@ func (p *colorPrinter) printProbeFail(userInput userInput, streak uint) {
 	colorRed("%s%s\n", timestamp, msg)
 }
 
+// printTotalDownTime 打印一次总离线时长。
 func (p *colorPrinter) printTotalDownTime(downtime time.Duration) {
 	colorYellow("%s\n", T("NoResponseReceived", map[string]interface{}{"Duration": durationToString(downtime)}))
 }
 
+// printRetryingToResolve 打印重试解析主机名的提示。
 func (p *colorPrinter) printRetryingToResolve(hostname string) {
 	colorLightYellow("%s\n", T("RetryingResolve", map[string]interface{}{"Hostname": hostname}))
 }
 
+// printInfo 打印提示信息。
 func (p *colorPrinter) printInfo(format string, args ...any) {
 	colorLightBlue(format+"\n", args...)
 }
 
+// printError 打印错误信息。
 func (p *colorPrinter) printError(format string, args ...any) {
 	colorRed(format+"\n", args...)
 }
 
+// printVersion 打印版本信息。
 func (p *colorPrinter) printVersion() {
 	colorGreen("%s\n", T("Version", map[string]interface{}{"Version": version}))
 }
 
-// MARK: PLAIN PRINTER
+// 标记：纯文本打印器
 
 type plainPrinter struct {
 	showTimestamp *bool
 }
 
+// newPlainPrinter 创建纯文本打印器。
 func newPlainPrinter(showTimestamp *bool) *plainPrinter {
 	return &plainPrinter{showTimestamp: showTimestamp}
 }
 
+// printStart 在开始探测前打印初始消息。
 func (p *plainPrinter) printStart(hostname string, port uint16) {
 	fmt.Printf("%s\n", T("TCPinging", map[string]interface{}{"Hostname": hostname, "Port": port}))
 }
 
+// printStatistics 打印统计信息。
 func (p *plainPrinter) printStatistics(t tcping) {
 	totalPackets := t.totalSuccessfulProbes + t.totalUnsuccessfulProbes
 	packetLoss := (float32(t.totalUnsuccessfulProbes) / float32(totalPackets)) * 100
@@ -227,7 +240,7 @@ func (p *plainPrinter) printStatistics(t tcping) {
 		packetLoss = 0
 	}
 
-	/* general stats */
+	/* 通用统计 */
 	if !t.destIsIP {
 		fmt.Printf("\n%s\n", T("StatsHeaderHostname", map[string]interface{}{"Hostname": t.userInput.hostname, "IP": t.userInput.ip}))
 	} else {
@@ -235,13 +248,13 @@ func (p *plainPrinter) printStatistics(t tcping) {
 	}
 	fmt.Printf("%s", T("ProbesTransmitted", map[string]interface{}{"Total": totalPackets, "Port": t.userInput.port, "Received": t.totalSuccessfulProbes}))
 
-	/* packet loss stats */
+	/* 丢包统计 */
 	fmt.Printf("%.2f%%%s\n", packetLoss, T("PacketLoss"))
 
-	/* successful packet stats */
+	/* 成功探测统计 */
 	fmt.Printf("%s%d\n", T("SuccessfulProbes"), t.totalSuccessfulProbes)
 
-	/* unsuccessful packet stats */
+	/* 失败探测统计 */
 	fmt.Printf("%s%d\n", T("UnsuccessfulProbes"), t.totalUnsuccessfulProbes)
 
 	fmt.Printf("%s", T("LastSuccessfulProbe"))
@@ -258,11 +271,11 @@ func (p *plainPrinter) printStatistics(t tcping) {
 		fmt.Printf("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
 	}
 
-	/* uptime and downtime stats */
+	/* 在线与离线统计 */
 	fmt.Printf("%s%s\n", T("TotalUptime"), durationToString(t.totalUptime))
 	fmt.Printf("%s%s\n", T("TotalDowntime"), durationToString(t.totalDowntime))
 
-	/* longest uptime stats */
+	/* 最长在线统计 */
 	if t.longestUptime.duration != 0 {
 		uptime := durationToString(t.longestUptime.duration)
 
@@ -272,7 +285,7 @@ func (p *plainPrinter) printStatistics(t tcping) {
 		fmt.Printf("%s%v\n", T("To"), t.longestUptime.end.Format(timeFormat))
 	}
 
-	/* longest downtime stats */
+	/* 最长离线统计 */
 	if t.longestDowntime.duration != 0 {
 		downtime := durationToString(t.longestDowntime.duration)
 
@@ -281,7 +294,7 @@ func (p *plainPrinter) printStatistics(t tcping) {
 		fmt.Printf("%s%v\n", T("To"), t.longestDowntime.end.Format(timeFormat))
 	}
 
-	/* resolve retry stats */
+	/* 解析重试统计 */
 	if !t.destIsIP {
 		fmt.Printf("%s%d%s\n", T("RetriedResolveHostname"), t.retriedHostnameLookups, T("Times"))
 
@@ -303,7 +316,7 @@ func (p *plainPrinter) printStatistics(t tcping) {
 	fmt.Printf("%s\n", T("StatsSeparator"))
 	fmt.Printf("%s\n", T("StartedAt", map[string]interface{}{"Time": t.startTime.Format(timeFormat)}))
 
-	/* If the program was not terminated, no need to show the end time */
+	/* 如果程序未终止，则无需显示结束时间 */
 	if !t.endTime.IsZero() {
 		fmt.Printf("%s\n", T("EndedAt", map[string]interface{}{"Time": t.endTime.Format(timeFormat)}))
 	}
@@ -312,6 +325,7 @@ func (p *plainPrinter) printStatistics(t tcping) {
 	fmt.Printf("%s\n\n", T("DurationHHMMSS", map[string]interface{}{"Duration": durationTime.Format(hourFormat)}))
 }
 
+// printProbeSuccess 打印一次成功探测结果。
 func (p *plainPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
 	data := probeSuccessData(sourceAddr, userInput, streak, rtt)
 	msg := formatProbeSuccess(data, userInput)
@@ -322,6 +336,7 @@ func (p *plainPrinter) printProbeSuccess(sourceAddr string, userInput userInput,
 	fmt.Printf("%s%s\n", timestamp, msg)
 }
 
+// printProbeFail 打印一次失败探测结果。
 func (p *plainPrinter) printProbeFail(userInput userInput, streak uint) {
 	msg := formatProbeFail(userInput, streak)
 	timestamp := ""
@@ -331,32 +346,38 @@ func (p *plainPrinter) printProbeFail(userInput userInput, streak uint) {
 	fmt.Printf("%s%s\n", timestamp, msg)
 }
 
+// printTotalDownTime 打印一次总离线时长。
 func (p *plainPrinter) printTotalDownTime(downtime time.Duration) {
 	fmt.Printf("%s\n", T("NoResponseReceived", map[string]interface{}{"Duration": durationToString(downtime)}))
 }
 
+// printRetryingToResolve 打印重试解析主机名的提示。
 func (p *plainPrinter) printRetryingToResolve(hostname string) {
 	fmt.Printf("%s\n", T("RetryingResolve", map[string]interface{}{"Hostname": hostname}))
 }
 
+// printInfo 打印提示信息。
 func (p *plainPrinter) printInfo(format string, args ...any) {
 	fmt.Printf(format+"\n", args...)
 }
 
+// printError 打印错误信息。
 func (p *plainPrinter) printError(format string, args ...any) {
 	fmt.Printf(format+"\n", args...)
 }
 
+// printVersion 打印版本信息。
 func (p *plainPrinter) printVersion() {
 	fmt.Printf("%s\n", T("Version", map[string]interface{}{"Version": version}))
 }
 
-// MARK: JSON PRINTER
+// 标记：JSON 打印器
 
 type jsonPrinter struct {
 	e *json.Encoder
 }
 
+// newJSONPrinter 创建 JSON 打印器。
 func newJSONPrinter(withIndent bool) *jsonPrinter {
 	encoder := json.NewEncoder(os.Stdout)
 	if withIndent {
@@ -365,50 +386,45 @@ func newJSONPrinter(withIndent bool) *jsonPrinter {
 	return &jsonPrinter{e: encoder}
 }
 
-// print is a little helper method for p.e.Encode.
-// at also sets data.Timestamp to Now().
+// print 是对 p.e.Encode 的小型辅助方法，并会设置 data.Timestamp 为 Now()。
 func (p *jsonPrinter) print(data JSONData) {
 	data.Timestamp = time.Now()
 	p.e.Encode(data)
 }
 
-// JSONEventType is a special type, each for each method
-// in the printer interface so that automatic tools
-// can understand what kind of an event they've received.
+// JSONEventType 是特殊类型，与打印器接口中的方法一一对应，便于自动化工具识别事件类型。
 type JSONEventType string
 
 const (
-	// startEvent is an event type for [printStart] method.
+	// startEvent 是 [printStart] 方法的事件类型。
 	startEvent JSONEventType = "start"
-	// probeEvent is a general event type for both
-	// [printProbeSuccess] and [printProbeFail].
+	// probeEvent 是 [printProbeSuccess] 与 [printProbeFail] 共有的事件类型。
 	probeEvent JSONEventType = "probe"
-	// retryEvent is an event type for [printRetryingToResolve] method.
+	// retryEvent 是 [printRetryingToResolve] 方法的事件类型。
 	retryEvent JSONEventType = "retry"
-	// retrySuccessEvent is an event type for [printTotalDowntime] method.
+	// retrySuccessEvent 是 [printTotalDowntime] 方法的事件类型。
 	retrySuccessEvent JSONEventType = "retry-success"
-	// statisticsEvent is a event type for [printStatistics] method.
+	// statisticsEvent 是 [printStatistics] 方法的事件类型。
 	statisticsEvent JSONEventType = "statistics"
-	// infoEvent is a event type for [printInfo] method.
+	// infoEvent 是 [printInfo] 方法的事件类型。
 	infoEvent JSONEventType = "info"
-	// versionEvent is a event type for [printVersion] method.
+	// versionEvent 是 [printVersion] 方法的事件类型。
 	versionEvent JSONEventType = "version"
-	// errorEvent is a event type for [printError] method.
+	// errorEvent 是 [printError] 方法的事件类型。
 	errorEvent JSONEventType = "error"
 )
 
-// JSONData contains all possible fields for JSON output.
-// Because one event usually contains only a subset of fields,
-// other fields will be omitted in the output.
+// JSONData 包含 JSON 输出可能使用的全部字段。
+// 由于单个事件通常只包含部分字段，其余字段会在输出中省略。
 type JSONData struct {
-	// Type is a mandatory field that specifies type of a message/event.
+	// Type 是必填字段，表示消息/事件类型。
 	Type JSONEventType `json:"type"`
-	// Message contains a human-readable message.
+	// Message 包含可读消息文本。
 	Message string `json:"message"`
-	// Timestamp contains data when a message was sent.
+	// Timestamp 表示消息发送的时间。
 	Timestamp time.Time `json:"timestamp"`
 
-	// Optional fields below
+	// 以下为可选字段。
 
 	Addr                 string           `json:"addr,omitempty"`
 	LocalAddr            string           `json:"local_address,omitempty"`
@@ -419,75 +435,66 @@ type JSONData struct {
 	Port                 uint16           `json:"port,omitempty"`
 	Rtt                  float32          `json:"time,omitempty"`
 
-	// Success is a special field from probe messages, containing information
-	// whether request was successful or not.
-	// It's a pointer on purpose, otherwise success=false will be omitted,
-	// but we still need to omit it for non-probe messages.
+	// Success 来自探测消息，表示请求是否成功。
+	// 使用指针是为了在 success=false 时仍可输出，但非探测消息需要省略该字段。
 	Success *bool `json:"success,omitempty"`
 
-	// Latency in ms for a successful probe messages.
+	// Latency 表示成功探测的延迟（毫秒）。
 	Latency float32 `json:"latency,omitempty"`
 
-	// LatencyMin is a latency stat for the stats event.
+	// LatencyMin 是统计事件中的最小延迟。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	LatencyMin string `json:"latency_min,omitempty"`
-	// LatencyAvg is a latency stat for the stats event.
+	// LatencyAvg 是统计事件中的平均延迟。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	LatencyAvg string `json:"latency_avg,omitempty"`
-	// LatencyMax is a latency stat for the stats event.
+	// LatencyMax 是统计事件中的最大延迟。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	LatencyMax string `json:"latency_max,omitempty"`
 
-	// TotalDuration is a total amount of seconds that program was running.
+	// TotalDuration 表示程序运行的总秒数。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	TotalDuration string `json:"total_duration,omitempty"`
-	// StartTimestamp is used as a start time of TotalDuration for stats messages.
+	// StartTimestamp 用作统计消息的总时长起点。
 	StartTimestamp *time.Time `json:"start_timestamp,omitempty"`
-	// EndTimestamp is used as an end of TotalDuration for stats messages.
+	// EndTimestamp 用作统计消息的总时长终点。
 	EndTimestamp *time.Time `json:"end_timestamp,omitempty"`
 
 	LastSuccessfulProbe   *time.Time `json:"last_successful_probe,omitempty"`
 	LastUnsuccessfulProbe *time.Time `json:"last_unsuccessful_probe,omitempty"`
 
-	// LongestUptime in seconds.
+	// LongestUptime 表示最长在线秒数。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	LongestUptime      string     `json:"longest_uptime,omitempty"`
 	LongestUptimeEnd   *time.Time `json:"longest_uptime_end,omitempty"`
 	LongestUptimeStart *time.Time `json:"longest_uptime_start,omitempty"`
 
-	// LongestDowntime in seconds.
+	// LongestDowntime 表示最长离线秒数。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	LongestDowntime      string     `json:"longest_downtime,omitempty"`
 	LongestDowntimeEnd   *time.Time `json:"longest_downtime_end,omitempty"`
 	LongestDowntimeStart *time.Time `json:"longest_downtime_start,omitempty"`
 
-	// TotalPacketLoss in seconds.
+	// TotalPacketLoss 表示丢包率（百分比）。
 	//
-	// It's a string on purpose, as we'd like to have exactly
-	// 3 decimal places without doing extra math.
+	// 使用字符串是为了固定为 3 位小数，避免额外计算。
 	TotalPacketLoss         string `json:"total_packet_loss,omitempty"`
 	TotalPackets            uint   `json:"total_packets,omitempty"`
 	TotalSuccessfulProbes   uint   `json:"total_successful_probes,omitempty"`
 	TotalUnsuccessfulProbes uint   `json:"total_unsuccessful_probes,omitempty"`
-	// TotalUptime in seconds.
+	// TotalUptime 表示总在线秒数。
 	TotalUptime float64 `json:"total_uptime,omitempty"`
-	// TotalDowntime in seconds.
+	// TotalDowntime 表示总离线秒数。
 	TotalDowntime float64 `json:"total_downtime,omitempty"`
 }
 
-// printStart prints the initial message before doing probes.
+// printStart 在开始探测前打印初始消息。
 func (p *jsonPrinter) printStart(hostname string, port uint16) {
 	p.print(JSONData{
 		Type:     startEvent,
@@ -497,10 +504,10 @@ func (p *jsonPrinter) printStart(hostname string, port uint16) {
 	})
 }
 
-// printReply prints TCP probe replies according to our policies in JSON format.
+// printProbeSuccess 按 JSON 格式打印成功探测结果。
 func (p *jsonPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
 	var (
-		// for *bool fields
+		// 用于 *bool 字段。
 		f    = false
 		t    = true
 		data = JSONData{
@@ -544,9 +551,10 @@ func (p *jsonPrinter) printProbeSuccess(sourceAddr string, userInput userInput, 
 	p.print(data)
 }
 
+// printProbeFail 按 JSON 格式打印失败探测结果。
 func (p *jsonPrinter) printProbeFail(userInput userInput, streak uint) {
 	var (
-		// for *bool fields
+		// 用于 *bool 字段。
 		f    = false
 		t    = true
 		data = JSONData{
@@ -576,7 +584,7 @@ func (p *jsonPrinter) printProbeFail(userInput userInput, streak uint) {
 	p.print(data)
 }
 
-// printStatistics prints all gathered stats when program exits.
+// printStatistics 在程序退出时打印所有统计信息。
 func (p *jsonPrinter) printStatistics(t tcping) {
 	data := JSONData{
 		Type:     statisticsEvent,
@@ -641,8 +649,7 @@ func (p *jsonPrinter) printStatistics(t tcping) {
 	p.print(data)
 }
 
-// printTotalDownTime prints the total downtime,
-// if the next retry was successful.
+// printTotalDownTime 打印总离线时长（下一次重试成功时）。
 func (p *jsonPrinter) printTotalDownTime(downtime time.Duration) {
 	p.print(JSONData{
 		Type:          retrySuccessEvent,
@@ -651,8 +658,7 @@ func (p *jsonPrinter) printTotalDownTime(downtime time.Duration) {
 	})
 }
 
-// printRetryingToResolve print the message retrying to resolve,
-// after n failed probes.
+// printRetryingToResolve 在失败 n 次后打印重试解析的提示。
 func (p *jsonPrinter) printRetryingToResolve(hostname string) {
 	p.print(JSONData{
 		Type:     retryEvent,
@@ -661,6 +667,7 @@ func (p *jsonPrinter) printRetryingToResolve(hostname string) {
 	})
 }
 
+// printInfo 打印提示信息。
 func (p *jsonPrinter) printInfo(format string, args ...any) {
 	p.print(JSONData{
 		Type:    infoEvent,
@@ -668,6 +675,7 @@ func (p *jsonPrinter) printInfo(format string, args ...any) {
 	})
 }
 
+// printError 打印错误信息。
 func (p *jsonPrinter) printError(format string, args ...any) {
 	p.print(JSONData{
 		Type:    errorEvent,
@@ -675,6 +683,7 @@ func (p *jsonPrinter) printError(format string, args ...any) {
 	})
 }
 
+// printVersion 打印版本信息。
 func (p *jsonPrinter) printVersion() {
 	p.print(JSONData{
 		Type:    versionEvent,
@@ -682,9 +691,9 @@ func (p *jsonPrinter) printVersion() {
 	})
 }
 
-// MARK: SHARED HELPERS
+// 标记：共享辅助方法
 
-// probeSuccessData creates template data for probe success messages.
+// probeSuccessData 为成功探测消息创建模板数据。
 func probeSuccessData(sourceAddr string, userInput userInput, streak uint, rtt float32) map[string]interface{} {
 	return map[string]interface{}{
 		"IP":       userInput.ip.String(),
@@ -696,7 +705,7 @@ func probeSuccessData(sourceAddr string, userInput userInput, streak uint, rtt f
 	}
 }
 
-// formatProbeSuccess returns a localized probe success message.
+// formatProbeSuccess 返回本地化的成功探测消息。
 func formatProbeSuccess(data map[string]interface{}, userInput userInput) string {
 	if userInput.hostname != "" {
 		if userInput.showSourceAddress {
@@ -710,7 +719,7 @@ func formatProbeSuccess(data map[string]interface{}, userInput userInput) string
 	return T("ReplyFromIP", data)
 }
 
-// formatProbeFail returns a localized probe failure message.
+// formatProbeFail 返回本地化的失败探测消息。
 func formatProbeFail(userInput userInput, streak uint) string {
 	data := map[string]interface{}{
 		"IP":       userInput.ip.String(),
@@ -724,7 +733,7 @@ func formatProbeFail(userInput userInput, streak uint) string {
 	return T("NoReplyFromIP", data)
 }
 
-// durationToString creates a human-readable string for a given duration
+// durationToString 为给定时长生成可读字符串。
 func durationToString(duration time.Duration) string {
 	hours := int(math.Floor(duration.Hours()))
 	if hours > 0 {
@@ -740,7 +749,7 @@ func durationToString(duration time.Duration) string {
 	intSeconds := int(seconds)
 
 	switch {
-	// Hours
+	// 小时
 	case hours >= 2:
 		return Tp("DurHours", hours, map[string]interface{}{"Count": hours}) + " " +
 			Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
@@ -752,7 +761,7 @@ func durationToString(duration time.Duration) string {
 			Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
 			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
 
-	// Minutes
+	// 分钟
 	case minutes >= 2:
 		return Tp("DurMinutes", minutes, map[string]interface{}{"Count": minutes}) + " " +
 			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
@@ -762,7 +771,7 @@ func durationToString(duration time.Duration) string {
 		return Tp("DurMinutes", 1, map[string]interface{}{"Count": 1}) + " " +
 			Tp("DurSeconds", intSeconds, map[string]interface{}{"Count": intSeconds})
 
-	// Seconds
+	// 秒
 	case seconds == 0 || seconds == 1 || (seconds >= 1 && seconds < 1.1):
 		return Tp("DurSeconds", 1, map[string]interface{}{"Count": intSeconds})
 	case seconds < 1:

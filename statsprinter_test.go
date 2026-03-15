@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// dummyPrinter is a fake test implementation
-// of a printer that does nothing.
+// dummyPrinter 是用于测试的假实现，
+// 实现了一个什么都不做的打印器。
 type dummyPrinter struct{}
 
 func (fp *dummyPrinter) printStart(_ string, _ uint16)                              {}

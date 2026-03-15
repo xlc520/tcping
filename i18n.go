@@ -17,18 +17,18 @@ var localeFS embed.FS
 
 var localizer *i18n.Localizer
 
-// initI18n initializes the i18n system with the given language.
+// initI18n 使用指定语言初始化 i18n 系统。
 func initI18n(lang string) {
 	bundle := i18n.NewBundle(language.English)
 	bundle.RegisterUnmarshalFunc("json", json.Unmarshal)
 
-	// Load English as the default/fallback language
+	// 加载英文作为默认/回退语言。
 	if _, err := bundle.LoadMessageFileFS(localeFS, "locales/en.json"); err != nil {
-		// English must be available; if not, fallback to raw message IDs
+		// 英文必须可用，否则回退为消息 ID。
 		fmt.Fprintf(os.Stderr, "Warning: failed to load English locale: %v\n", err)
 	}
 
-	// Try to load the requested language if it's not English
+	// 若不是英文，则尝试加载请求的语言。
 	if lang != "" && lang != "en" {
 		filename := fmt.Sprintf("locales/%s.json", lang)
 		if _, err := bundle.LoadMessageFileFS(localeFS, filename); err != nil {
@@ -44,7 +44,7 @@ func initI18n(lang string) {
 	localizer = i18n.NewLocalizer(bundle, lang, "en")
 }
 
-// T translates a message by ID with optional template data.
+// T 根据消息 ID 翻译文本，可选传入模板数据。
 func T(id string, data ...map[string]interface{}) string {
 	cfg := &i18n.LocalizeConfig{
 		MessageID: id,
@@ -60,7 +60,7 @@ func T(id string, data ...map[string]interface{}) string {
 	return msg
 }
 
-// Tp translates a message by ID with plural support.
+// Tp 根据消息 ID 翻译文本，支持复数。
 func Tp(id string, count interface{}, data ...map[string]interface{}) string {
 	cfg := &i18n.LocalizeConfig{
 		MessageID:   id,
@@ -77,8 +77,8 @@ func Tp(id string, count interface{}, data ...map[string]interface{}) string {
 	return msg
 }
 
-// preScanLang scans os.Args for -L or --lang before flag.Parse().
-// This allows flag descriptions to be localized.
+// preScanLang 在 flag.Parse() 之前扫描 os.Args 中的 -L 或 --lang。
+// 这样可使 flag 的描述本地化。
 func preScanLang(args []string) string {
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
@@ -97,29 +97,29 @@ func preScanLang(args []string) string {
 	return detectLanguage()
 }
 
-// detectLanguage detects the system language from environment variables.
+// detectLanguage 从环境变量中检测系统语言。
 func detectLanguage() string {
-	// Check LANGUAGE first (common on Linux)
+	// 优先检查 LANGUAGE（Linux 常用）。
 	if lang := os.Getenv("LANGUAGE"); lang != "" {
 		return normalizeLang(strings.Split(lang, ":")[0])
 	}
 
-	// Check LC_ALL
+	// 检查 LC_ALL。
 	if lang := os.Getenv("LC_ALL"); lang != "" {
 		return normalizeLang(lang)
 	}
 
-	// Check LC_MESSAGES
+	// 检查 LC_MESSAGES。
 	if lang := os.Getenv("LC_MESSAGES"); lang != "" {
 		return normalizeLang(lang)
 	}
 
-	// Check LANG
+	// 检查 LANG。
 	if lang := os.Getenv("LANG"); lang != "" {
 		return normalizeLang(lang)
 	}
 
-	// Windows: check via system API
+	// Windows：通过系统 API 检测。
 	if runtime.GOOS == "windows" {
 		return detectWindowsLanguage()
 	}
@@ -127,22 +127,22 @@ func detectLanguage() string {
 	return "zh-CN"
 }
 
-// normalizeLang converts locale strings like "zh_CN.UTF-8" to "zh-CN".
+// normalizeLang 将类似 "zh_CN.UTF-8" 的 locale 字符串转换为 "zh-CN"。
 func normalizeLang(lang string) string {
-	// Strip encoding suffix (e.g., ".UTF-8")
+	// 去除编码后缀（例如 ".UTF-8"）。
 	if idx := strings.Index(lang, "."); idx != -1 {
 		lang = lang[:idx]
 	}
 
-	// Replace underscore with hyphen
+	// 将下划线替换为连字符。
 	lang = strings.ReplaceAll(lang, "_", "-")
 
-	// Handle common aliases
+	// 处理常见别名。
 	switch strings.ToLower(lang) {
 	case "zh", "zh-hans":
 		return "zh-CN"
 	case "zh-hant", "zh-tw", "zh-hk":
-		return "zh-CN" // fallback to zh-CN for now
+		return "zh-CN" // 暂时回退到 zh-CN
 	case "c", "posix", "":
 		return "en"
 	}

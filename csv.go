@@ -1,4 +1,4 @@
-// csv.go outputs data in CSV format
+// csv.go 以 CSV 格式输出数据
 package main
 
 import (
@@ -39,6 +39,7 @@ const (
 	filePermission os.FileMode = 0644
 )
 
+// addCSVExtension 补齐 CSV 文件扩展名。
 func addCSVExtension(filename string, withStats bool) string {
 	if withStats {
 		return strings.Split(filename, ".")[0] + "_stats.csv"
@@ -49,6 +50,7 @@ func addCSVExtension(filename string, withStats bool) string {
 	return filename + ".csv"
 }
 
+// newCSVPrinter 创建 CSV 打印器。
 func newCSVPrinter(filename string, showTimestamp *bool, showSourceAddress *bool) (*csvPrinter, error) {
 	filename = addCSVExtension(filename, false)
 
@@ -85,6 +87,7 @@ func newCSVPrinter(filename string, showTimestamp *bool, showSourceAddress *bool
 	return cp, nil
 }
 
+// writeHeader 写入 CSV 表头。
 func (cp *csvPrinter) writeHeader() error {
 	headers := []string{
 		colStatus,
@@ -112,6 +115,7 @@ func (cp *csvPrinter) writeHeader() error {
 	return cp.probeWriter.Error()
 }
 
+// writeRecord 写入一条探测记录。
 func (cp *csvPrinter) writeRecord(record []string) error {
 	if _, err := os.Stat(cp.probeFilename); os.IsNotExist(err) {
 		file, err := os.OpenFile(cp.probeFilename, os.O_CREATE|os.O_WRONLY|os.O_APPEND, filePermission)
@@ -143,10 +147,12 @@ func (cp *csvPrinter) writeRecord(record []string) error {
 	return cp.probeWriter.Error()
 }
 
+// printStart 打印 CSV 输出文件提示。
 func (cp *csvPrinter) printStart(hostname string, port uint16) {
 	fmt.Printf("%s\n", T("CSVWrittenTo", map[string]interface{}{"Hostname": hostname, "Port": port, "File": cp.probeFilename}))
 }
 
+// printProbeSuccess 写入成功探测的记录。
 func (cp *csvPrinter) printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32) {
 	record := []string{
 		T("CSVReply"),
@@ -166,6 +172,7 @@ func (cp *csvPrinter) printProbeSuccess(sourceAddr string, userInput userInput, 
 	}
 }
 
+// printProbeFail 写入失败探测的记录。
 func (cp *csvPrinter) printProbeFail(userInput userInput, streak uint) {
 	record := []string{
 		T("CSVNoReply"),
@@ -185,6 +192,7 @@ func (cp *csvPrinter) printProbeFail(userInput userInput, streak uint) {
 	}
 }
 
+// printRetryingToResolve 写入重试解析的记录。
 func (cp *csvPrinter) printRetryingToResolve(hostname string) {
 	record := []string{
 		T("CSVResolving"),
@@ -200,10 +208,12 @@ func (cp *csvPrinter) printRetryingToResolve(hostname string) {
 	}
 }
 
+// printError 输出 CSV 错误信息。
 func (cp *csvPrinter) printError(format string, args ...any) {
 	fmt.Fprintf(os.Stderr, "CSV Error: "+format+"\n", args...)
 }
 
+// writeStatsHeader 写入统计 CSV 表头。
 func (cp *csvPrinter) writeStatsHeader() error {
 	headers := []string{
 		"Metric",
@@ -219,6 +229,7 @@ func (cp *csvPrinter) writeStatsHeader() error {
 	return cp.statsWriter.Error()
 }
 
+// writeStatsRecord 写入一条统计记录。
 func (cp *csvPrinter) writeStatsRecord(record []string) error {
 	if _, err := os.Stat(cp.statsFilename); os.IsNotExist(err) {
 		statsFile, err := os.OpenFile(cp.statsFilename, os.O_CREATE|os.O_WRONLY|os.O_APPEND, filePermission)
@@ -246,6 +257,7 @@ func (cp *csvPrinter) writeStatsRecord(record []string) error {
 	return cp.statsWriter.Error()
 }
 
+// printStatistics 写入统计 CSV。
 func (cp *csvPrinter) printStatistics(t tcping) {
 	if cp.statsFile == nil {
 		statsFile, err := os.OpenFile(cp.statsFilename, os.O_CREATE|os.O_WRONLY|os.O_APPEND|os.O_TRUNC, filePermission)
@@ -264,7 +276,7 @@ func (cp *csvPrinter) printStatistics(t tcping) {
 		packetLoss = 0
 	}
 
-	// Collect statistics data
+	// 收集统计数据
 	timestamp := time.Now().Format(timeFormat)
 	statistics := [][]string{
 		{"Timestamp", timestamp},
@@ -346,7 +358,7 @@ func (cp *csvPrinter) printStatistics(t tcping) {
 	fmt.Printf("%s\n", T("CSVStatsWritten", map[string]interface{}{"File": cp.statsFilename}))
 }
 
-// Satisfying remaining printer interface methods
+// 满足剩余的 printer 接口方法。
 func (cp *csvPrinter) printTotalDownTime(_ time.Duration) {}
 func (cp *csvPrinter) printVersion()                      {}
 func (cp *csvPrinter) printInfo(_ string, _ ...any)       {}

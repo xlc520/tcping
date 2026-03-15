@@ -1,4 +1,4 @@
-// tcping.go probes a target using TCP
+// tcping.go 使用 TCP 探测目标
 package main
 
 import (
@@ -20,71 +20,67 @@ import (
 )
 
 const (
-	owner      = "pouriyajamshidi"
+	owner      = "xlc520"
 	repo       = "tcping"
 	dnsTimeout = 2 * time.Second
 )
 
-// printer is a set of methods for printers to implement.
+// printer 是打印器需要实现的方法集合。
 //
-// Printers should NOT modify any existing data nor do any calculations.
-// They should only perform visual operations on given data.
+// 打印器不应修改任何已有数据，也不应进行计算。
+// 只应对给定数据执行可视化输出。
 type printer interface {
-	// printStart should print the first message, after the program starts.
-	// This message is printed only once, at the very beginning.
+	// printStart 应在程序启动后打印第一条消息。
+	// 该消息只在最开始打印一次。
 	printStart(hostname string, port uint16)
 
-	// printProbeSuccess should print a message after each successful probe.
-	// hostname could be empty, meaning it's pinging an address.
-	// streak is the number of successful consecutive probes.
+	// printProbeSuccess 应在每次探测成功后打印消息。
+	// hostname 可能为空，表示正在探测 IP 地址。
+	// streak 为连续成功的探测次数。
 	printProbeSuccess(sourceAddr string, userInput userInput, streak uint, rtt float32)
 
-	// printProbeFail should print a message after each failed probe.
-	// hostname could be empty, meaning it's pinging an address.
-	// streak is the number of successful consecutive probes.
+	// printProbeFail 应在每次探测失败后打印消息。
+	// hostname 可能为空，表示正在探测 IP 地址。
+	// streak 为连续失败的探测次数。
 	printProbeFail(userInput userInput, streak uint)
 
-	// printRetryingToResolve should print a message with the hostname
-	// it is trying to resolve an ip for.
+	// printRetryingToResolve 应打印正在解析 IP 的主机名提示。
 	//
-	// This is only being printed when the -r flag is applied.
+	// 仅在使用 -r 标志时才会打印。
 	printRetryingToResolve(hostname string)
 
-	// printTotalDownTime should print a downtime duration.
+	// printTotalDownTime 应打印一次不可用的持续时长。
 	//
-	// This is being called when host was unavailable for some time
-	// but the latest probe was successful (became available).
+	// 当主机不可用一段时间后，最新一次探测成功（恢复可用）时调用。
 	printTotalDownTime(downtime time.Duration)
 
-	// printStatistics should print a message with
-	// helpful statistics information.
+	// printStatistics 应打印统计信息。
 	//
-	// This is being called on exit and when user hits "Enter".
+	// 在退出时以及用户按下回车时调用。
 	printStatistics(s tcping)
 
-	// printVersion should print the current version.
+	// printVersion 应打印当前版本。
 	printVersion()
 
-	// printInfo should a message, which is not directly related
-	// to the pinging and serves as a helpful information.
+	// printInfo 应打印与探测无直接关系的提示信息。
 	//
-	// Example of such: new version with -u flag.
+	// 例如：通过 -u 标志提示有新版本。
 	printInfo(format string, args ...any)
 
-	// printError should print an error message.
-	// Printer should also apply \n to the given string, if needed.
+	// printError 应打印错误信息。
+	// 打印器也应在需要时为字符串追加 \n。
 	printError(format string, args ...any)
 }
 
 type tcping struct {
-	printer                   // printer holds the chosen printer implementation for outputting information and data.
+	printer                   // printer 保存用于输出信息与数据的打印器实现。
 	startTime                 time.Time
 	endTime                   time.Time
 	startOfUptime             time.Time
 	startOfDowntime           time.Time
 	lastSuccessfulProbe       time.Time
 	lastUnsuccessfulProbe     time.Time
-	ticker                    *time.Ticker // ticker is used to handle time between probes.
+	ticker                    *time.Ticker // ticker 用于控制探测间隔。
 	longestUptime             longestTime
 	longestDowntime           longestTime
 	rtt                       []float32
@@ -98,15 +94,15 @@ type tcping struct {
 	totalUnsuccessfulProbes   uint
 	retriedHostnameLookups    uint
 	rttResults                rttResult
-	destWasDown               bool // destWasDown is used to determine the duration of a downtime
-	destIsIP                  bool // destIsIP suppresses printing the IP information twice when hostname is not provided
+	destWasDown               bool // destWasDown 用于判断停机时长。
+	destIsIP                  bool // destIsIP 用于在未提供主机名时避免重复打印 IP 信息。
 }
 
 type userInput struct {
 	ip                       netip.Addr
 	hostname                 string
 	networkInterface         networkInterface
-	retryHostnameLookupAfter uint // Retry resolving target's hostname after a certain number of failed requests
+	retryHostnameLookupAfter uint // retryHostnameLookupAfter 表示失败若干次后重试解析主机名。
 	probesBeforeQuit         uint
 	timeout                  time.Duration
 	intervalBetweenProbes    time.Duration
@@ -153,7 +149,7 @@ type hostnameChange struct {
 	When time.Time  `json:"when,omitempty"`
 }
 
-// signalHandler catches SIGINT and SIGTERM then prints tcping stats
+// signalHandler 捕获 SIGINT 与 SIGTERM 并打印 tcping 统计信息。
 func signalHandler(tcping *tcping) {
 	sigChan := make(chan os.Signal, 1)
 	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
@@ -164,7 +160,7 @@ func signalHandler(tcping *tcping) {
 	}()
 }
 
-// monitorSTDIN checks stdin to see whether the 'Enter' key was pressed
+// monitorSTDIN 监听 stdin，判断是否按下回车键。
 func monitorSTDIN(stdinChan chan bool) {
 	reader := bufio.NewReader(os.Stdin)
 	for {
@@ -176,11 +172,9 @@ func monitorSTDIN(stdinChan chan bool) {
 	}
 }
 
-// printStats is a helper method for printStatistics
-// for the current printer.
+// printStats 是 printStatistics 的辅助方法，面向当前打印器。
 //
-// This should be used instead, as it makes
-// all the necessary calculations beforehand.
+// 应优先使用该方法，因为它会预先完成必要的计算。
 func (t *tcping) printStats() {
 	if t.destWasDown {
 		calcLongestDowntime(t, time.Since(t.startOfDowntime))
@@ -192,18 +186,18 @@ func (t *tcping) printStats() {
 	t.printStatistics(*t)
 }
 
-// shutdown calculates endTime, prints statistics and calls os.Exit(0).
-// This should be used as the main exit-point.
+// shutdown 计算 endTime，打印统计信息并调用 os.Exit(0)。
+// 该方法应作为主要退出入口。
 func shutdown(tcping *tcping) {
 	tcping.endTime = time.Now()
 	tcping.printStats()
 
-	// if the printer type is `database`, close it before exiting
+	// 若打印器为 database，退出前先关闭连接。
 	if db, ok := tcping.printer.(*database); ok {
 		db.conn.Close()
 	}
 
-	// if the printer type is `csvPrinter`, call the cleanup function before exiting
+	// 若打印器为 csvPrinter，退出前调用清理函数。
 	if cp, ok := tcping.printer.(*csvPrinter); ok {
 		cp.cleanup()
 	}
@@ -211,7 +205,7 @@ func shutdown(tcping *tcping) {
 	os.Exit(0)
 }
 
-// usage prints how tcping should be run
+// usage 打印 tcping 的用法。
 func usage() {
 	executableName := os.Args[0]
 
@@ -235,7 +229,7 @@ func usage() {
 	os.Exit(1)
 }
 
-// setPrinter selects the printer
+// setPrinter 选择输出打印器。
 func setPrinter(tcping *tcping, outputJSON, prettyJSON *bool, noColor *bool, timeStamp *bool, sourceAddress *bool, outputDb *string, outputCSV *string, args []string) {
 	if *prettyJSON && !*outputJSON {
 		colorRed("%s", T("PrettyNoEffect"))
@@ -260,13 +254,13 @@ func setPrinter(tcping *tcping, outputJSON, prettyJSON *bool, noColor *bool, tim
 	}
 }
 
-// showVersion displays the version and exits
+// showVersion 显示版本并退出。
 func showVersion(tcping *tcping) {
 	tcping.printVersion()
 	os.Exit(0)
 }
 
-// setIPFlags ensures that either IPv4 or IPv6 is specified by the user and not both and sets it
+// setIPFlags 确保用户只指定 IPv4 或 IPv6 之一，并设置对应标志。
 func setIPFlags(tcping *tcping, ip4, ip6 *bool) {
 	if *ip4 && *ip6 {
 		tcping.printError(T("ErrOnlyOneIPVersion"))
@@ -280,7 +274,7 @@ func setIPFlags(tcping *tcping, ip4, ip6 *bool) {
 	}
 }
 
-// setPort validates and sets the TCP/UDP port range
+// setPort 校验并设置 TCP/UDP 端口。
 func setPort(tcping *tcping, args []string) {
 	port, err := strconv.ParseUint(args[1], 10, 16)
 	if err != nil {
@@ -295,23 +289,23 @@ func setPort(tcping *tcping, args []string) {
 	tcping.userInput.port = uint16(port)
 }
 
-// parseHostPortArgs handles both "host port" and "host:port" formats
-// It returns a slice with exactly 2 elements [host, port] if successful
+// parseHostPortArgs 同时支持 "host port" 与 "host:port" 的输入格式。
+// 成功时返回恰好 2 个元素的切片 [host, port]。
 func parseHostPortArgs(args []string) []string {
 	if len(args) == 1 {
-		// Check if the single argument is in "host:port" format
+		// 检查单个参数是否为 "host:port" 格式。
 		parts := strings.Split(args[0], ":")
 		if len(parts) == 2 {
-			// Valid "host:port" format
+			// 合法的 "host:port" 格式。
 			return parts
 		} else if len(parts) > 2 {
-			// Could be IPv6 address with port like [::1]:8080 or ::1:8080
-			// Try to find the last colon as port separator
+			// 可能是带端口的 IPv6 地址，如 [::1]:8080 或 ::1:8080。
+			// 尝试定位最后一个冒号作为端口分隔符。
 			lastColonIndex := strings.LastIndex(args[0], ":")
 			if lastColonIndex > 0 {
 				host := args[0][:lastColonIndex]
 				port := args[0][lastColonIndex+1:]
-				// Remove brackets if present for IPv6
+				// IPv6 地址可能带括号，这里去掉括号。
 				host = strings.TrimPrefix(host, "[")
 				host = strings.TrimSuffix(host, "]")
 				return []string{host, port}
@@ -321,7 +315,7 @@ func parseHostPortArgs(args []string) []string {
 	return args
 }
 
-// setGenericArgs assigns the generic flags after sanity checks
+// setGenericArgs 在完成合理性校验后设置通用参数。
 func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 	if *genericArgs.retryResolve > 0 {
 		tcping.userInput.retryHostnameLookupAfter = *genericArgs.retryResolve
@@ -339,7 +333,7 @@ func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 		os.Exit(1)
 	}
 
-	// this serves as a default starting value for tracking IP changes.
+	// 这里作为追踪 IP 变化的默认初始值。
 	tcping.hostnameChanges = []hostnameChange{
 		{tcping.userInput.ip, time.Now()},
 	}
@@ -361,9 +355,9 @@ func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 	tcping.userInput.showSourceAddress = *genericArgs.showSourceAddress
 }
 
-// processUserInput gets and validate user input
+// processUserInput 获取并校验用户输入。
 func processUserInput(tcping *tcping) {
-	// Initialize i18n before flag definitions so descriptions can be localized
+	// 在定义 flag 之前初始化 i18n，以便用法描述可本地化。
 	initI18n(preScanLang(os.Args[1:]))
 
 	useIPv4 := flag.Bool("4", false, T("FlagIPv4"))
@@ -392,43 +386,42 @@ func processUserInput(tcping *tcping) {
 	permuteArgs(os.Args[1:])
 	flag.Parse()
 
-	// validation for flag and args
+	// flag 与参数校验。
 	args := flag.Args()
 
-	// we need to set printers first, because they're used for
-	// error reporting and other output.
+	// 先设置打印器，因为它们用于错误输出和其他提示。
 	setPrinter(tcping, outputJSON, prettyJSON, noColor, showTimestamp, showSourceAddress, outputDB, saveToCSV, args)
 
-	// Handle -v flag
+	// 处理 -v 标志。
 	if *showVer {
 		showVersion(tcping)
 	}
 
-	// Handle -h flag
+	// 处理 -h 标志。
 	if *showHelp {
 		usage()
 	}
 
-	// Handle -u flag
+	// 处理 -u 标志。
 	if *checkUpdates {
 		checkForUpdates(tcping)
 	}
 
-	// host and port must be specified
-	// Support both "host port" and "host:port" formats
+	// 必须指定主机与端口。
+	// 同时支持 "host port" 与 "host:port" 格式。
 	args = parseHostPortArgs(args)
 
 	if len(args) != 2 {
 		usage()
 	}
 
-	// Check whether both the ipv4 and ipv6 flags are attempted set if ony one, error otherwise.
+	// 校验 IPv4 与 IPv6 不能同时指定。
 	setIPFlags(tcping, useIPv4, useIPv6)
 
-	// Check if the port is valid and set it.
+	// 校验并设置端口。
 	setPort(tcping, args)
 
-	// set generic args
+	// 设置通用参数。
 	genericArgs := genericUserInputArgs{
 		retryResolve:         retryHostnameResolveAfter,
 		probesBeforeQuit:     probesBeforeQuit,
@@ -444,9 +437,9 @@ func processUserInput(tcping *tcping) {
 }
 
 /*
-permuteArgs permute args for flag parsing stops just before the first non-flag argument.
+permuteArgs 重新排列参数，使 flag 解析在第一个非 flag 参数之前停止。
 
-see: https://pkg.go.dev/flag
+参见：https://pkg.go.dev/flag
 */
 func permuteArgs(args []string) {
 	var flagArgs []string
@@ -479,11 +472,11 @@ func permuteArgs(args []string) {
 			case "csv":
 				fallthrough
 			case "r":
-				/* out of index */
+				/* 索引越界 */
 				if len(args) <= i+1 {
 					usage()
 				}
-				/* the next flag has come */
+				/* 下一个参数是标志值 */
 				optionVal := args[i+1]
 				if optionVal[0] == '-' {
 					usage()
@@ -499,15 +492,15 @@ func permuteArgs(args []string) {
 	}
 	permutedArgs := append(flagArgs, nonFlagArgs...)
 
-	/* replace args */
+	/* 替换 args */
 	for i := 0; i < len(args); i++ {
 		args[i] = permutedArgs[i]
 	}
 }
 
-// newNetworkInterface uses the 1st ip address of the interface
-// if any err occurs it calls `tcpStats.printError` and exits with status code 1.
-// or return `networkInterface`
+// newNetworkInterface 使用网卡的第一个 IP 地址。
+// 若发生错误，会调用 tcpStats.printError 并以状态码 1 退出。
+// 成功则返回 networkInterface。
 func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 	var interfaceAddress net.IP
 
@@ -526,7 +519,7 @@ func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 			os.Exit(1)
 		}
 
-		// Iterating through the available addresses to identify valid IP configurations
+		// 遍历可用地址，筛选合法的 IP 配置。
 		for _, addr := range addrs {
 			if ip := addr.(*net.IPNet).IP; ip != nil {
 				// netip.Addr
@@ -554,7 +547,7 @@ func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 		}
 	}
 
-	// Initializing a networkInterface struct and setting the 'use' field to true
+	// 初始化 networkInterface 并将 use 设为 true。
 	ni := networkInterface{
 		use: true,
 	}
@@ -570,13 +563,13 @@ func newNetworkInterface(tcping *tcping, netInterface string) networkInterface {
 
 	ni.dialer = net.Dialer{
 		LocalAddr: sourceAddr,
-		Timeout:   tcping.userInput.timeout, // Set the timeout duration
+		Timeout:   tcping.userInput.timeout, // 设置超时时间。
 	}
 
 	return ni
 }
 
-// compareVersions is used to compare tcping versions
+// compareVersions 用于比较 tcping 版本号。
 func compareVersions(v1, v2 string) int {
 	parts1 := strings.Split(v1, ".")
 	parts2 := strings.Split(v2, ".")
@@ -593,7 +586,7 @@ func compareVersions(v1, v2 string) int {
 		}
 	}
 
-	// for cases in which version numbers differ in length
+	// 处理版本号长度不同的情况。
 	if len(parts1) < len(parts2) {
 		return -1
 	}
@@ -605,11 +598,11 @@ func compareVersions(v1, v2 string) int {
 	return 0
 }
 
-// checkForUpdates checks for newer versions of tcping
+// checkForUpdates 检查是否有更新版本的 tcping。
 func checkForUpdates(tcping *tcping) {
 	c := github.NewClient(nil)
 
-	/* unauthenticated requests from the same IP are limited to 60 per hour. */
+	/* 同一 IP 的未认证请求每小时限制 60 次。 */
 	latestRelease, _, err := c.Repositories.GetLatestRelease(context.Background(), owner, repo)
 	if err != nil {
 		tcping.printError(T("ErrCheckUpdates", map[string]interface{}{"Error": err.Error()}))
@@ -641,7 +634,7 @@ func checkForUpdates(tcping *tcping) {
 	os.Exit(0)
 }
 
-// selectResolvedIP returns a single IPv4 or IPv6 address from the net.IP slice of resolved addresses
+// selectResolvedIP 从解析后的 net.IP 列表中返回一个 IPv4 或 IPv6 地址。
 func selectResolvedIP(tcping *tcping, ipAddrs []netip.Addr) netip.Addr {
 	var index int
 	var ipList []netip.Addr
@@ -653,7 +646,7 @@ func selectResolvedIP(tcping *tcping, ipAddrs []netip.Addr) netip.Addr {
 			if ip.Is4() {
 				ipList = append(ipList, ip)
 			}
-			// static builds (CGO=0) return IPv4-mapped IPv6 address
+			// 静态构建（CGO=0）会返回 IPv4 映射的 IPv6 地址。
 			if ip.Is4In6() {
 				ipList = append(ipList, ip.Unmap())
 			}
@@ -705,7 +698,7 @@ func selectResolvedIP(tcping *tcping, ipAddrs []netip.Addr) netip.Addr {
 	return ip
 }
 
-// resolveHostname handles hostname resolution with a timeout value of a second
+// resolveHostname 使用 1 秒超时来解析主机名。
 func resolveHostname(tcping *tcping) netip.Addr {
 	ip, err := netip.ParseAddr(tcping.userInput.hostname)
 	if err == nil {
@@ -717,7 +710,7 @@ func resolveHostname(tcping *tcping) netip.Addr {
 
 	ipAddrs, err := net.DefaultResolver.LookupNetIP(ctx, "ip", tcping.userInput.hostname)
 
-	// Prevent tcping to exit if it has been running for a while
+	// 防止 tcping 在运行一段时间后直接退出。
 	if err != nil && (tcping.totalSuccessfulProbes != 0 || tcping.totalUnsuccessfulProbes != 0) {
 		return tcping.userInput.ip
 	} else if err != nil {
@@ -728,7 +721,7 @@ func resolveHostname(tcping *tcping) netip.Addr {
 	return selectResolvedIP(tcping, ipAddrs)
 }
 
-// retryResolveHostname retries resolving a hostname after certain number of failures
+// retryResolveHostname 在失败一定次数后重试解析主机名。
 func retryResolveHostname(tcping *tcping) {
 	if tcping.ongoingUnsuccessfulProbes >= tcping.userInput.retryHostnameLookupAfter {
 		tcping.printRetryingToResolve(tcping.userInput.hostname)
@@ -736,7 +729,7 @@ func retryResolveHostname(tcping *tcping) {
 		tcping.ongoingUnsuccessfulProbes = 0
 		tcping.retriedHostnameLookups++
 
-		// At this point hostnameChanges should have len > 0, but just in case
+		// 此时 hostnameChanges 应该有数据，但这里做一次兜底判断。
 		if len(tcping.hostnameChanges) == 0 {
 			return
 		}
@@ -751,7 +744,7 @@ func retryResolveHostname(tcping *tcping) {
 	}
 }
 
-// newLongestTime creates LongestTime structure
+// newLongestTime 创建 LongestTime 结构体。
 func newLongestTime(startTime time.Time, duration time.Duration) longestTime {
 	return longestTime{
 		start:    startTime,
@@ -760,7 +753,7 @@ func newLongestTime(startTime time.Time, duration time.Duration) longestTime {
 	}
 }
 
-// calcMinAvgMaxRttTime calculates min, avg and max RTT values
+// calcMinAvgMaxRttTime 计算 RTT 的最小、平均与最大值。
 func calcMinAvgMaxRttTime(timeArr []float32) rttResult {
 	var sum float32
 	var result rttResult
@@ -791,7 +784,7 @@ func calcMinAvgMaxRttTime(timeArr []float32) rttResult {
 	return result
 }
 
-// calcLongestUptime calculates the longest uptime and sets it to tcpStats.
+// calcLongestUptime 计算最长在线时长并写入 tcpStats。
 func calcLongestUptime(tcping *tcping, duration time.Duration) {
 	if tcping.startOfUptime.IsZero() || duration == 0 {
 		return
@@ -799,7 +792,7 @@ func calcLongestUptime(tcping *tcping, duration time.Duration) {
 
 	longestUptime := newLongestTime(tcping.startOfUptime, duration)
 
-	// It means it is the first time we're calling this function
+	// 说明这是第一次调用该函数。
 	if tcping.longestUptime.end.IsZero() {
 		tcping.longestUptime = longestUptime
 		return
@@ -810,7 +803,7 @@ func calcLongestUptime(tcping *tcping, duration time.Duration) {
 	}
 }
 
-// calcLongestDowntime calculates the longest downtime and sets it to tcpStats.
+// calcLongestDowntime 计算最长离线时长并写入 tcpStats。
 func calcLongestDowntime(tcping *tcping, duration time.Duration) {
 	if tcping.startOfDowntime.IsZero() || duration == 0 {
 		return
@@ -818,7 +811,7 @@ func calcLongestDowntime(tcping *tcping, duration time.Duration) {
 
 	longestDowntime := newLongestTime(tcping.startOfDowntime, duration)
 
-	// It means it is the first time we're calling this function
+	// 说明这是第一次调用该函数。
 	if tcping.longestDowntime.end.IsZero() {
 		tcping.longestDowntime = longestDowntime
 		return
@@ -829,20 +822,19 @@ func calcLongestDowntime(tcping *tcping, duration time.Duration) {
 	}
 }
 
-// nanoToMillisecond returns an amount of milliseconds from nanoseconds.
-// Using duration.Milliseconds() is not an option, because it drops
-// decimal points, returning an int.
+// nanoToMillisecond 将纳秒转换为毫秒数。
+// 不能使用 duration.Milliseconds()，因为它会丢失小数部分并返回 int。
 func nanoToMillisecond(nano int64) float32 {
 	return float32(nano) / float32(time.Millisecond)
 }
 
-// secondsToDuration returns the corresponding duration from seconds expressed with a float.
+// secondsToDuration 将以秒（浮点数）表示的值转换为 time.Duration。
 func secondsToDuration(seconds float64) time.Duration {
 	return time.Duration(1000*seconds) * time.Millisecond
 }
 
-// maxDuration is the implementation of the math.Max function for time.Duration types.
-// returns the longest duration of x or y.
+// maxDuration 是对 math.Max 的 time.Duration 实现。
+// 返回 x 或 y 中更长的时长。
 func maxDuration(x, y time.Duration) time.Duration {
 	if x > y {
 		return x
@@ -850,7 +842,7 @@ func maxDuration(x, y time.Duration) time.Duration {
 	return y
 }
 
-// handleConnError processes failed probes
+// handleConnError 处理探测失败。
 func (t *tcping) handleConnError(connTime time.Time, elapsed time.Duration) {
 	if !t.destWasDown {
 		t.startOfDowntime = connTime
@@ -871,7 +863,7 @@ func (t *tcping) handleConnError(connTime time.Time, elapsed time.Duration) {
 	)
 }
 
-// handleConnSuccess processes successful probes
+// handleConnSuccess 处理探测成功。
 func (t *tcping) handleConnSuccess(sourceAddr string, rtt float32, connTime time.Time, elapsed time.Duration) {
 	if t.destWasDown {
 		t.startOfUptime = connTime
@@ -904,14 +896,14 @@ func (t *tcping) handleConnSuccess(sourceAddr string, rtt float32, connTime time
 	}
 }
 
-// tcpProbe pings a host, TCP style
+// tcpProbe 以 TCP 方式探测主机。
 func tcpProbe(tcping *tcping) {
 	var err error
 	var conn net.Conn
 	connStart := time.Now()
 
 	if tcping.userInput.networkInterface.use {
-		// dialer already contains the timeout value
+		// dialer 已包含超时时间。
 		conn, err = tcping.userInput.networkInterface.dialer.Dial("tcp", tcping.userInput.networkInterface.remoteAddr.String())
 	} else {
 		ipAndPort := netip.AddrPortFrom(tcping.userInput.ip, tcping.userInput.port)

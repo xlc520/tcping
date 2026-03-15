@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// createTestStats should be used to create new stats structs.
-// it uses "127.0.0.1:12345" as default values, because
-// [testServerListen] use the same values.
-// It'll call t.Errorf if netip.ParseAddr has failed.
+// createTestStats 用于创建新的 stats 结构体。
+// 使用 "127.0.0.1:12345" 作为默认值，因为
+// [testServerListen] 使用相同的值。
+// 当 netip.ParseAddr 失败时会调用 t.Errorf。
 func createTestStats(t *testing.T) *tcping {
 	addr, err := netip.ParseAddr("127.0.0.1")
 	s := tcping{
@@ -32,13 +32,13 @@ func createTestStats(t *testing.T) *tcping {
 	return &s
 }
 
-// testServerListen creates a new listener
-// on port 12345 and automatically starts it.
+// testServerListen 创建新的监听器。
+// 监听 12345 端口并自动启动。
 //
-// Use t.Cleanup with srv.Close() to close it after
-// the test, so that other tests are not affected.
+// 测试结束后使用 t.Cleanup 配合 srv.Close() 关闭它，
+// 避免影响其他测试。
 //
-// It could fail if net.Listen or Accept has failed.
+// 当 net.Listen 或 Accept 失败时可能返回错误。
 func testServerListen(t *testing.T) net.Listener {
 	srv, err := net.Listen("tcp", ":12345")
 	if err != nil {
@@ -237,8 +237,8 @@ func TestPermuteArgs(t *testing.T) {
 			[]string{"-L", "zh-CN", "127.0.0.1", "8080"},
 		},
 		/**
-		 * cases in which the value of the option does not exist are not listed.
-		 * they call directly usage() and exit with code 1.
+		 * 未列出选项值不存在的情况。
+		 * 这类情况会直接调用 usage() 并以状态码 1 退出。
 		 */
 	}
 	for _, tt := range tests {
