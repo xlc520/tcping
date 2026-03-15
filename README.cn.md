@@ -299,6 +299,7 @@ docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com:443
 | `-u`                   | 检查更新                                                                         |
 | `--show-failures-only` | 仅显示探测失败，并省略打印探测成功消息                                                |
 | `--show-source-address` | 显示探测所用的来源IP地址及端口                                                      |
+| `-V` / `--verbose`     | 显示详细统计信息（最后探测时间、在线/离线时长、最长连续时段、解析重试次数）                |
 | `-L` / `--lang`        | 设置显示语言。支持：`en`（英文）、`zh-CN`（简体中文）。默认自动检测系统语言                |
 
 > 如果未指定 `-4` 和 `-6` 标志，tcping 将根据 DNS 查找随机选择一个 IP 地址。

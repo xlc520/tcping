@@ -306,6 +306,7 @@ The following flags are available to control the behavior of **tcping**:
 | `-u`                    | Check for updates                                                                                                 |
 | `--show-failures-only`  | Only show probe failures and omit printing probe success messages                                                 |
 | `--show-source-address` | Show the source IP address and port used for probes                                                               |
+| `-V` / `--verbose`      | Show detailed statistics (last probe times, uptime/downtime, longest streaks, resolve retries)                    |
 | `-L` / `--lang`         | Set the display language. Supported: `en`, `zh-CN`. Default is auto-detected from the system                      |
 
 > [!TIP]

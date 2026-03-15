@@ -1,6 +1,6 @@
-module github.com/pouriyajamshidi/tcping/v2
+module github.com/xlc520/tcping/v2
 
-go 1.25.0
+go 1.26.1
 
 require (
 	github.com/google/go-github/v45 v45.2.0

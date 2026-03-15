@@ -290,6 +290,9 @@
   "FlagLang": {
     "other": "设置显示语言 (如 en, zh-CN)。"
   },
+  "FlagVerbose": {
+    "other": "显示详细统计信息（最后探测时间、在线/离线时长、最长连续时段、解析重试次数）。"
+  },
   "DurHours": {
     "other": "{{.Count}} 小时"
   },

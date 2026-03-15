@@ -112,6 +112,7 @@ type userInput struct {
 	shouldRetryResolve       bool
 	showFailuresOnly         bool
 	showSourceAddress        bool
+	verbose                  bool
 }
 
 type genericUserInputArgs struct {
@@ -122,6 +123,7 @@ type genericUserInputArgs struct {
 	intName              *string
 	showFailuresOnly     *bool
 	showSourceAddress    *bool
+	verbose              *bool
 	args                 []string
 }
 
@@ -353,6 +355,8 @@ func setGenericArgs(tcping *tcping, genericArgs genericUserInputArgs) {
 	tcping.userInput.showFailuresOnly = *genericArgs.showFailuresOnly
 
 	tcping.userInput.showSourceAddress = *genericArgs.showSourceAddress
+
+	tcping.userInput.verbose = *genericArgs.verbose
 }
 
 // processUserInput 获取并校验用户输入。
@@ -377,6 +381,8 @@ func processUserInput(tcping *tcping) {
 	interfaceName := flag.String("I", "", T("FlagInterface"))
 	showSourceAddress := flag.Bool("show-source-address", false, T("FlagSourceAddress"))
 	showFailuresOnly := flag.Bool("show-failures-only", false, T("FlagFailuresOnly"))
+	verbose := flag.Bool("V", false, T("FlagVerbose"))
+	flag.Bool("verbose", false, T("FlagVerbose"))
 	showHelp := flag.Bool("h", false, T("FlagHelp"))
 	_ = flag.String("L", "", T("FlagLang"))
 	flag.String("lang", "", T("FlagLang"))
@@ -430,6 +436,7 @@ func processUserInput(tcping *tcping) {
 		intName:              interfaceName,
 		showFailuresOnly:     showFailuresOnly,
 		showSourceAddress:    showSourceAddress,
+		verbose:              verbose,
 		args:                 args,
 	}
 

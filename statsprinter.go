@@ -71,73 +71,75 @@ func (p *colorPrinter) printStatistics(t tcping) {
 
 	colorYellow("%s\n", T("PacketLoss"))
 
-	/* 成功探测统计 */
-	colorYellow("%s", T("SuccessfulProbes"))
-	colorGreen("%d\n", t.totalSuccessfulProbes)
+	if t.userInput.verbose {
+		/* 成功探测统计 */
+		colorYellow("%s", T("SuccessfulProbes"))
+		colorGreen("%d\n", t.totalSuccessfulProbes)
 
-	/* 失败探测统计 */
-	colorYellow("%s", T("UnsuccessfulProbes"))
-	colorRed("%d\n", t.totalUnsuccessfulProbes)
+		/* 失败探测统计 */
+		colorYellow("%s", T("UnsuccessfulProbes"))
+		colorRed("%d\n", t.totalUnsuccessfulProbes)
 
-	colorYellow("%s", T("LastSuccessfulProbe"))
-	if t.lastSuccessfulProbe.IsZero() {
-		colorRed("%s\n", T("NeverSucceeded"))
-	} else {
-		colorGreen("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
-	}
+		colorYellow("%s", T("LastSuccessfulProbe"))
+		if t.lastSuccessfulProbe.IsZero() {
+			colorRed("%s\n", T("NeverSucceeded"))
+		} else {
+			colorGreen("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
+		}
 
-	colorYellow("%s", T("LastUnsuccessfulProbe"))
-	if t.lastUnsuccessfulProbe.IsZero() {
-		colorGreen("%s\n", T("NeverFailed"))
-	} else {
-		colorRed("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
-	}
+		colorYellow("%s", T("LastUnsuccessfulProbe"))
+		if t.lastUnsuccessfulProbe.IsZero() {
+			colorGreen("%s\n", T("NeverFailed"))
+		} else {
+			colorRed("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
+		}
 
-	/* 在线与离线统计 */
-	colorYellow("%s", T("TotalUptime"))
-	colorGreen("  %s\n", durationToString(t.totalUptime))
-	colorYellow("%s", T("TotalDowntime"))
-	colorRed("%s\n", durationToString(t.totalDowntime))
+		/* 在线与离线统计 */
+		colorYellow("%s", T("TotalUptime"))
+		colorGreen("  %s\n", durationToString(t.totalUptime))
+		colorYellow("%s", T("TotalDowntime"))
+		colorRed("%s\n", durationToString(t.totalDowntime))
 
-	/* 最长在线统计 */
-	if t.longestUptime.duration != 0 {
-		uptime := durationToString(t.longestUptime.duration)
+		/* 最长在线统计 */
+		if t.longestUptime.duration != 0 {
+			uptime := durationToString(t.longestUptime.duration)
 
-		colorYellow("%s", T("LongestConsecutiveUptime"))
-		colorGreen("%v ", uptime)
-		colorYellow("%s", T("From"))
-		colorLightBlue("%v ", t.longestUptime.start.Format(timeFormat))
-		colorYellow("%s", T("To"))
-		colorLightBlue("%v\n", t.longestUptime.end.Format(timeFormat))
-	}
+			colorYellow("%s", T("LongestConsecutiveUptime"))
+			colorGreen("%v ", uptime)
+			colorYellow("%s", T("From"))
+			colorLightBlue("%v ", t.longestUptime.start.Format(timeFormat))
+			colorYellow("%s", T("To"))
+			colorLightBlue("%v\n", t.longestUptime.end.Format(timeFormat))
+		}
 
-	/* 最长离线统计 */
-	if t.longestDowntime.duration != 0 {
-		downtime := durationToString(t.longestDowntime.duration)
+		/* 最长离线统计 */
+		if t.longestDowntime.duration != 0 {
+			downtime := durationToString(t.longestDowntime.duration)
 
-		colorYellow("%s", T("LongestConsecutiveDowntime"))
-		colorRed("%v ", downtime)
-		colorYellow("%s", T("From"))
-		colorLightBlue("%v ", t.longestDowntime.start.Format(timeFormat))
-		colorYellow("%s", T("To"))
-		colorLightBlue("%v\n", t.longestDowntime.end.Format(timeFormat))
-	}
+			colorYellow("%s", T("LongestConsecutiveDowntime"))
+			colorRed("%v ", downtime)
+			colorYellow("%s", T("From"))
+			colorLightBlue("%v ", t.longestDowntime.start.Format(timeFormat))
+			colorYellow("%s", T("To"))
+			colorLightBlue("%v\n", t.longestDowntime.end.Format(timeFormat))
+		}
 
-	/* 解析重试统计 */
-	if !t.destIsIP {
-		colorYellow("%s", T("RetriedResolveHostname"))
-		colorRed("%d", t.retriedHostnameLookups)
-		colorYellow("%s\n", T("Times"))
+		/* 解析重试统计 */
+		if !t.destIsIP {
+			colorYellow("%s", T("RetriedResolveHostname"))
+			colorRed("%d", t.retriedHostnameLookups)
+			colorYellow("%s\n", T("Times"))
 
-		if len(t.hostnameChanges) >= 2 {
-			colorYellow("%s\n", T("IPAddressChanges"))
-			for i := 0; i < len(t.hostnameChanges)-1; i++ {
-				colorYellow("%s", T("IPChangeFrom"))
-				colorRed(t.hostnameChanges[i].Addr.String())
-				colorYellow(" %s", T("To"))
-				colorGreen(t.hostnameChanges[i+1].Addr.String())
-				colorYellow(" %s", T("At"))
-				colorLightBlue("%v\n", t.hostnameChanges[i+1].When.Format(timeFormat))
+			if len(t.hostnameChanges) >= 2 {
+				colorYellow("%s\n", T("IPAddressChanges"))
+				for i := 0; i < len(t.hostnameChanges)-1; i++ {
+					colorYellow("%s", T("IPChangeFrom"))
+					colorRed(t.hostnameChanges[i].Addr.String())
+					colorYellow(" %s", T("To"))
+					colorGreen(t.hostnameChanges[i+1].Addr.String())
+					colorYellow(" %s", T("At"))
+					colorLightBlue("%v\n", t.hostnameChanges[i+1].When.Format(timeFormat))
+				}
 			}
 		}
 	}
@@ -251,59 +253,61 @@ func (p *plainPrinter) printStatistics(t tcping) {
 	/* 丢包统计 */
 	fmt.Printf("%.2f%%%s\n", packetLoss, T("PacketLoss"))
 
-	/* 成功探测统计 */
-	fmt.Printf("%s%d\n", T("SuccessfulProbes"), t.totalSuccessfulProbes)
+	if t.userInput.verbose {
+		/* 成功探测统计 */
+		fmt.Printf("%s%d\n", T("SuccessfulProbes"), t.totalSuccessfulProbes)
 
-	/* 失败探测统计 */
-	fmt.Printf("%s%d\n", T("UnsuccessfulProbes"), t.totalUnsuccessfulProbes)
+		/* 失败探测统计 */
+		fmt.Printf("%s%d\n", T("UnsuccessfulProbes"), t.totalUnsuccessfulProbes)
 
-	fmt.Printf("%s", T("LastSuccessfulProbe"))
-	if t.lastSuccessfulProbe.IsZero() {
-		fmt.Printf("%s\n", T("NeverSucceeded"))
-	} else {
-		fmt.Printf("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
-	}
+		fmt.Printf("%s", T("LastSuccessfulProbe"))
+		if t.lastSuccessfulProbe.IsZero() {
+			fmt.Printf("%s\n", T("NeverSucceeded"))
+		} else {
+			fmt.Printf("%v\n", t.lastSuccessfulProbe.Format(timeFormat))
+		}
 
-	fmt.Printf("%s", T("LastUnsuccessfulProbe"))
-	if t.lastUnsuccessfulProbe.IsZero() {
-		fmt.Printf("%s\n", T("NeverFailed"))
-	} else {
-		fmt.Printf("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
-	}
+		fmt.Printf("%s", T("LastUnsuccessfulProbe"))
+		if t.lastUnsuccessfulProbe.IsZero() {
+			fmt.Printf("%s\n", T("NeverFailed"))
+		} else {
+			fmt.Printf("%v\n", t.lastUnsuccessfulProbe.Format(timeFormat))
+		}
 
-	/* 在线与离线统计 */
-	fmt.Printf("%s%s\n", T("TotalUptime"), durationToString(t.totalUptime))
-	fmt.Printf("%s%s\n", T("TotalDowntime"), durationToString(t.totalDowntime))
+		/* 在线与离线统计 */
+		fmt.Printf("%s%s\n", T("TotalUptime"), durationToString(t.totalUptime))
+		fmt.Printf("%s%s\n", T("TotalDowntime"), durationToString(t.totalDowntime))
 
-	/* 最长在线统计 */
-	if t.longestUptime.duration != 0 {
-		uptime := durationToString(t.longestUptime.duration)
+		/* 最长在线统计 */
+		if t.longestUptime.duration != 0 {
+			uptime := durationToString(t.longestUptime.duration)
 
-		fmt.Printf("%s", T("LongestConsecutiveUptime"))
-		fmt.Printf("%v ", uptime)
-		fmt.Printf("%s%v ", T("From"), t.longestUptime.start.Format(timeFormat))
-		fmt.Printf("%s%v\n", T("To"), t.longestUptime.end.Format(timeFormat))
-	}
+			fmt.Printf("%s", T("LongestConsecutiveUptime"))
+			fmt.Printf("%v ", uptime)
+			fmt.Printf("%s%v ", T("From"), t.longestUptime.start.Format(timeFormat))
+			fmt.Printf("%s%v\n", T("To"), t.longestUptime.end.Format(timeFormat))
+		}
 
-	/* 最长离线统计 */
-	if t.longestDowntime.duration != 0 {
-		downtime := durationToString(t.longestDowntime.duration)
+		/* 最长离线统计 */
+		if t.longestDowntime.duration != 0 {
+			downtime := durationToString(t.longestDowntime.duration)
 
-		fmt.Printf("%s%v ", T("LongestConsecutiveDowntime"), downtime)
-		fmt.Printf("%s%v ", T("From"), t.longestDowntime.start.Format(timeFormat))
-		fmt.Printf("%s%v\n", T("To"), t.longestDowntime.end.Format(timeFormat))
-	}
+			fmt.Printf("%s%v ", T("LongestConsecutiveDowntime"), downtime)
+			fmt.Printf("%s%v ", T("From"), t.longestDowntime.start.Format(timeFormat))
+			fmt.Printf("%s%v\n", T("To"), t.longestDowntime.end.Format(timeFormat))
+		}
 
-	/* 解析重试统计 */
-	if !t.destIsIP {
-		fmt.Printf("%s%d%s\n", T("RetriedResolveHostname"), t.retriedHostnameLookups, T("Times"))
+		/* 解析重试统计 */
+		if !t.destIsIP {
+			fmt.Printf("%s%d%s\n", T("RetriedResolveHostname"), t.retriedHostnameLookups, T("Times"))
 
-		if len(t.hostnameChanges) >= 2 {
-			fmt.Printf("%s\n", T("IPAddressChanges"))
-			for i := 0; i < len(t.hostnameChanges)-1; i++ {
-				fmt.Printf("%s%s", T("IPChangeFrom"), t.hostnameChanges[i].Addr.String())
-				fmt.Printf(" %s%s", T("To"), t.hostnameChanges[i+1].Addr.String())
-				fmt.Printf(" %s%v\n", T("At"), t.hostnameChanges[i+1].When.Format(timeFormat))
+			if len(t.hostnameChanges) >= 2 {
+				fmt.Printf("%s\n", T("IPAddressChanges"))
+				for i := 0; i < len(t.hostnameChanges)-1; i++ {
+					fmt.Printf("%s%s", T("IPChangeFrom"), t.hostnameChanges[i].Addr.String())
+					fmt.Printf(" %s%s", T("To"), t.hostnameChanges[i+1].Addr.String())
+					fmt.Printf(" %s%v\n", T("At"), t.hostnameChanges[i+1].When.Format(timeFormat))
+				}
 			}
 		}
 	}

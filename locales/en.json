@@ -290,6 +290,9 @@
   "FlagLang": {
     "other": "set display language (e.g. en, zh-CN)."
   },
+  "FlagVerbose": {
+    "other": "show detailed statistics (last probe times, uptime/downtime, longest streaks, resolve retries)."
+  },
   "DurHours": {
     "one": "{{.Count}} hour",
     "other": "{{.Count}} hours"
