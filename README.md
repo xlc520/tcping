@@ -4,370 +4,363 @@
 
 # TCPING
 
-![Go Report Card](https://goreportcard.com/badge/github.com/pouriyajamshidi/tcping)
-![CodeFactor](https://www.codefactor.io/repository/github/pouriyajamshidi/tcping/badge)
-![Go](https://github.com/pouriyajamshidi/tcping/actions/workflows/.github/workflows/codeql-analysis.yml/badge.svg)
-![Docker container build](https://github.com/pouriyajamshidi/tcping/actions/workflows/container-publish.yml/badge.svg)
+### **对原项目进行重构，增加`i18n`多语言，精简输出结果，增加详细输出标志**
+
+
+[![Go Report Card](https://goreportcard.com/badge/github.com/pouriyajamshidi/tcping)](https://goreportcard.com/report/github.com/pouriyajamshidi/tcping)
+[![CodeFactor](https://www.codefactor.io/repository/github/pouriyajamshidi/tcping/badge)](https://www.codefactor.io/repository/github/pouriyajamshidi/tcping)
+[![Go](https://github.com/pouriyajamshidi/tcping/actions/workflows/.github/workflows/codeql-analysis.yml/badge.svg)](https://github.com/pouriyajamshidi/tcping/actions/workflows/go.yml)
+[![Docker container build](https://github.com/pouriyajamshidi/tcping/actions/workflows/container-publish.yml/badge.svg)](https://github.com/pouriyajamshidi/tcping/actions/workflows/container-publish.yml)
 ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/pouriyajamshidi/tcping)
-![Go project version](https://badge.fury.io/go/github.com%2Fpouriyajamshidi%2Ftcping.svg)
+[![Go project version](https://badge.fury.io/go/github.com%2Fpouriyajamshidi%2Ftcping.svg)](https://badge.fury.io/go/github.com%2Fpouriyajamshidi%2Ftcping)
 ![Download](https://img.shields.io/github/downloads/pouriyajamshidi/tcping/total.svg?label=DOWNLOADS&logo=github)
 ![Docker Pulls](https://img.shields.io/docker/pulls/pouriyajamshidi/tcping)
 
-A cross-platform ping program using `TCP` instead of `ICMP`, inspired by Linux's ping utility.
+这是一个跨平台的 `TCP` 端口 ping 程序，灵感来自 Linux 的 ping 工具。此程序将向您指定的 `IP 地址` 或 `主机名` 发送 `TCP` 探测，并打印结果。它支持 `IPv4` 和 `IPv6`。
 
-> [!TIP]
-> This document is also available in [Chinese | 中文](README.cn.md).
+**TCPING** 对 _成功_ 和 _不成功_ 的探测使用不同的 `TCP 序列号`，因此当您查看结果并发现探测失败时，可以很容易地推断出到该点为止的总丢包数。
 
-Here are some of the features of **TCPING**:
+以下是 **TCPING** 的一些功能：
 
-- An alternative to `ping` in environments that `ICMP` is blocked.
-- Outputs information in **colored**, **plain**, **JSON**, **CSV** and **sqlite3** formats.
-- Monitor and audit your or your peers network latency, packet loss, and connection quality.
-- Let's you specify the **source interface**, **timeout**, and **interval** between probes.
-- Supports both `IPv4` or `IPv6` and lets you enforce using either.
-- Prints total connection statistics by pressing the `Enter` key, without stopping the program.
-- Reports the longest encountered `downtime` and `uptime` duration and time.
-- Retries hostname resolution after a predetermined number of probe failures by using the `-r` flag . Suitable to test your `DNS` load balancing or Global Server Load Balancer `(GSLB)`.
-- uses different `TCP sequence numbering` for _successful_ and _unsuccessful_ probes to infer the total failed or successful probes at a glance.
-
-Check out the [demos](#demos) to get a look and feel of **tcping**.
+- 在 `ICMP` 被阻止的环境中替代 `ping`。
+- 监控您的网络连接。
+- 确定丢包率。
+- 分析网络延迟。
+- 计算网络探测的 `最小`、`平均` 和 `最大` 延迟。
+- 按下 `Enter` 键即可打印连接统计信息，而无需停止程序。
+- 使用 `-r` 标志在预定次数的探测失败后重试主机名解析。适用于测试您的 `DNS` 负载均衡或全局服务器负载均衡器 `(GSLB)`。
+- 强制使用 `IPv4` 或 `IPv6`。
+- 显示遇到的最长 `停机时间` 和 `正常运行时间` 持续时间和时间。
+- 监控和审计您的对等网络 (SLA)。
+- 在进行维护时计算网络的总正常运行时间或停机时间。
+- 提供彩色、纯文本、JSON、CSV 和 SQLite3 多种输出格式。
 
 ---
 
-## Table of Contents
+## 目录
 
 - [TCPING](#tcping)
-  - [Table of Contents](#table-of-contents)
-  - [Download and Installation](#download-and-installation)
+  - [目录](#目录)
+  - [演示](#演示)
+    - [基本用法](#基本用法)
+    - [重试主机名查找 (`-r`)](#重试主机名查找--r)
+    - [JSON 格式输出 (`-j --pretty`)](#json-格式输出--j---pretty)
+  - [下载](#下载)
+  - [用法](#用法)
+    - [Linux - Debian 和 Ubuntu](#linux---debian-和-ubuntu)
+    - [Linux、BSD 和 mac OS](#linuxbsd-和-mac-os)
     - [Windows](#windows)
-    - [macOS](#macos)
-    - [Linux - Debian and Derivatives](#linux---debian-and-derivatives)
-    - [BSD and Linux - Manual Way](#bsd-and-linux---manual-way)
-    - [Alternative Ways](#alternative-ways)
-  - [Usage](#usage)
-  - [Flags](#flags)
-  - [Demos](#demos)
-    - [Basic usage](#basic-usage)
-    - [Retry hostname lookup (`-r`) flag](#retry-hostname-lookup--r-flag)
-    - [JSON output (`-j --pretty`) flag](#json-output--j---pretty-flag)
-  - [Contributing](#contributing)
-  - [Feature Requests and Issues](#feature-requests-and-issues)
-  - [Help The Project](#help-the-project)
-  - [License](#license)
+    - [Docker](#docker)
+  - [标志](#标志)
+  - [提示](#提示)
+  - [检查更新](#检查更新)
+  - [贡献](#贡献)
+  - [功能请求和问题](#功能请求和问题)
+  - [测试平台](#测试平台)
+  - [帮助项目](#帮助项目)
+  - [许可证](#许可证)
 
 ---
 
-## Download and Installation
+## 演示
 
-We offer prebuilt binaries for various operating systems ([Windows](#windows), [Linux](#linux---debian-and-derivatives), [macOS](#macos), [Docker](#alternative-ways)) and architectures (_amd64_, _arm64_), which can be found on the [release page](https://github.com/pouriyajamshidi/tcping/releases/latest/).
-
-Once you are done with the download and installation, head to the [usage](#usage) section.
-
-### Windows
-
-The best way to install **tcping** on Windows is through _Windows Package Manager_ by utilizing [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/?ref=github.com%2Fpouriyajamshidi%2Ftcping), which is available on practically all Windows _10_ and _11_ machines by default since September of 2020:
-
-```powershell
-winget install pj.tcping
-```
-
-> [!TIP]
-> We recommend using [Windows Terminal](https://apps.microsoft.com/store/detail/windows-terminal/9N0DX20HK701) for the best experience and proper colorization.
-
-If you wish to manually install **tcping**, extract the downloaded zip file and copy `tcping.exe` to your system [PATH](https://www.howtogeek.com/118594/how-to-edit-your-system-path-for-easy-command-line-access/) like `C:\Windows\System32`
-
-> [!CAUTION]
-> TCPING might falsely get flagged by Windows Defender or some anti-malware software. This is common among Go programs. Check out the official statement from the Go team [here](https://go.dev/doc/faq#virus).
-
-### macOS
-
-Install using `brew`:
-
-```bash
-brew install pouriyajamshidi/tap/tcping
-```
-
-You can also manually download and install **tcping** following the steps described in [this section](#bsd-and-linux---manual-way).
-
-### Linux - Debian and Derivatives
-
-On **Debian** and its flavors such as **Ubuntu**, download the `.deb` package:
-
-```bash
-wget https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping-amd64.deb -O /tmp/tcping.deb
-# Or for ARM64 machines
-wget https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping-arm64.deb -O /tmp/tcping.deb
-```
-
-And install it:
-
-```bash
-sudo apt install -y /tmp/tcping.deb
-```
-
-If you are using different Linux distros, proceed to [this section](#bsd-and-linux---manual-way).
-
-### BSD and Linux - Manual Way
-
-Download the file for your respective OS and architecture:
-
-```bash
-wget https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping-freebsd-amd64-static.tar.gz
-# Or for Linux ARM64 machines and using cURL
-curl -LO https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping-linux-arm64-static.tar.gz
-```
-
-Extract the file:
-
-```bash
-tar -xvf tcping-freebsd-amd64-static.tar.gz
-```
-
-Make the file executable:
-
-```bash
-chmod +x tcping
-```
-
-Copy the executable to your system `PATH` like `/usr/local/bin/`:
-
-```bash
-sudo cp tcping /usr/local/bin/
-```
-
-> [!TIP]
-> In case you have `brew` installed, you can install tcping using `brew install pouriyajamshidi/tap/tcping`
-
-### Alternative Ways
-
-These are some additional ways in which **tcping** can be installed:
-
-- `Docker` images:
-
-  ```bash
-  docker pull pouriyajamshidi/tcping:latest
-  # Or
-  docker pull ghcr.io/pouriyajamshidi/tcping:latest
-  ```
-
-- Using `go install`:
-
-  > This requires at least go version `1.24.10`
-
-  ```bash
-  go install github.com/pouriyajamshidi/tcping/v2@latest
-  ```
-
-- [x tcping](https://x-cmd.com/pkg/tcping):
-
-  **Directly without installation** in [x-cmd](https://www.x-cmd.com).
-
-  ```bash
-  x tcping example.com 80
-  ```
-
-  Or install `tcping` locally using x-cmd, without needing root privileges or affecting your global setup.
-
-  ```bash
-  x env use tcping
-  tcping example.com 80
-  ```
-
-- Finally, you can compile the code yourself by running the `make` command:
-
-  ```bash
-  make build
-  ```
-
-  This will place the executables in the `output` folder.
-
----
-
-## Usage
-
-**tcping** can run in various ways.
-
-1. The simplest form is providing the target and the port number:
-
-```bash
-tcping www.example.com 443
-```
-
-2. You can also use the `host:port` format for convenience (this will be available in version 3):
-
-```bash
-tcping www.example.com:443
-# Or with an IP address
-tcping 192.168.1.1:80
-# IPv6 addresses (use quotes to prevent shell interpretation)
-tcping '[2001:db8::1]:443'
-```
-
-3. Specify the interval between probes (2 seconds), the timeout (5 seconds) and source interface:
-
-```bash
-tcping www.example.com 443 -i 2 -t 5 -I eth2
-```
-
-4. Enforce using IPv4 or IPv6 only:
-
-```bash
-  tcping www.example.com 443 -4
-  # Or
-  tcping www.example.com 443 -6
-```
-
-5. Show timestamp of probes:
-
-```bash
-tcping www.example.com 443 -D
-```
-
-6. Retry resolving the hostname after 5 failures:
-
-```bash
-tcping www.example.com 443 -r 5
-
-```
-
-7. Stop after 5 probes (default is 4; use `-c 0` for unlimited):
-
-```bash
-tcping www.example.com 443 -c 5
-```
-
-8. Set display language:
-
-```bash
-# English
-tcping www.example.com 443 -L en
-# Chinese
-tcping www.example.com 443 -L zh-CN
-```
-
-9. Change the default output from colored to:
-
-```bash
-# Save the output in CSV format:
-tcping www.example.com 443 --csv example.com.csv
-# Save the output in sqlite3 format:
-tcping www.example.com 443 --db example.com.db
-# Show the output in JSON format:
-tcping www.example.com 443 --json
-# Show the output in JSON format - pretty:
-tcping www.example.com 443 --json --pretty
-# Show the output in plain (no ANSI colors):
-tcping www.example.com 443 --no-color
-```
-
-> [!NOTE]
-> Check the **available flags** [here](#flags) for a more advanced usage.
-
-The Docker image can be used with the same set of flags, like:
-
-```bash
-# If downloaded from Docker Hub
-docker run -it pouriyajamshidi/tcping:latest example.com 443
-# Or using host:port format
-docker run -it pouriyajamshidi/tcping:latest example.com:443
-
-# If downloaded from GitHub container registry:
-docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com 443
-# Or using host:port format
-docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com:443
-```
-
-> [!TIP]
-> Press the `Enter` key while the program is running to examine the summary of all probes without terminating the program, as shown in the [demos](#demos) section.
-
----
-
-## Flags
-
-The following flags are available to control the behavior of **tcping**:
-
-| Flag                    | Description                                                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `-h`                    | Show help                                                                                                         |
-| `-4`                    | Only use IPv4 addresses                                                                                           |
-| `-6`                    | Only use IPv6 addresses                                                                                           |
-| `-r`                    | Retry resolving target's hostname after `<n>` number of failed probes. e.g. -r 10 to retry after 10 failed probes |
-| `-c`                    | Stop after `<n>` probes, regardless of the result. Default is 4. Set to 0 for unlimited                           |
-| `-t`                    | Time to wait for a response, in seconds. Real number allowed. 0 means infinite timeout                            |
-| `-D`                    | Display date and time in probe output. Similar to Linux's ping utility but human-readable                         |
-| `-i`                    | Interval between sending probes                                                                                   |
-| `-I`                    | Interface name to use for sending probes                                                                          |
-| `--no-color`            | Do not colorize output                                                                                            |
-| `--csv`                 | Path and file name to store tcping output in `CSV` format                                                         |
-| `-j`                    | Output in `JSON` format                                                                                           |
-| `--pretty`              | Prettify the `JSON` output                                                                                        |
-| `--db`                  | Path and file name to store tcping output to sqlite database. e.g. `--db /tmp/tcping.db`                          |
-| `-v`                    | Print version                                                                                                     |
-| `-u`                    | Check for updates                                                                                                 |
-| `--show-failures-only`  | Only show probe failures and omit printing probe success messages                                                 |
-| `--show-source-address` | Show the source IP address and port used for probes                                                               |
-| `-V` / `--verbose`      | Show detailed statistics (last probe times, uptime/downtime, longest streaks, resolve retries)                    |
-| `-L` / `--lang`         | Set the display language. Supported: `en`, `zh-CN`. Default is auto-detected from the system                      |
-
-> [!TIP]
-> Without specifying the `-4` and `-6` flags, tcping will randomly select an IP address based on DNS lookups.
-
----
-
-## Demos
-
-### Basic usage
+### 基本用法
 
 ![tcping](Images/gifs/tcping.gif)
 
 ---
 
-### Retry hostname lookup (`-r`) flag
+### 重试主机名查找 (`-r`)
 
 ![tcping resolve example](Images/gifs/tcping_resolve.gif)
 
 ---
 
-### JSON output (`-j --pretty`) flag
+### JSON 格式输出 (`-j --pretty`)
 
 ![tcping json example](Images/gifs/tcping_json_pretty.gif)
 
 ---
 
-## Contributing
+## 下载
 
-Pull requests are welcome to solve bugs, add new features and to help with the open issues that can be found [here](https://github.com/pouriyajamshidi/tcping/issues)
+- ### [Windows](https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_Windows.zip)
 
-1. Pick any issue that you feel comfortable with.
-1. Fork the repository.
-1. Create a branch.
-1. Commit your work.
-1. Add tests if possible.
-1. Run the tests `go test` or `make test` and ensure they are successful.
-1. Create a pull request
+- ### [Linux](https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_Linux.tar.gz) - 也可通过 `brew` 和 [.deb 软件包](#linux---debian-和-ubuntu) 获得
 
-Current number of open issues: ![GitHub issues](https://img.shields.io/github/issues/pouriyajamshidi/tcping.svg).
+- ### [macOS](https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_MacOS.tar.gz) - 也可通过 `brew` 获得
 
-Please make sure that your pull request **only covers one specific issue/feature** and doesn't handle two or more tickets. This makes it simpler for us to examine your pull request and helps keeping a clean git history.
+- ### [macOS M1 - ARM](https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_MacOS_ARM.tar.gz) - 也可通过 `brew` 获得
 
-## Feature Requests and Issues
+- ### [FreeBSD](https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_FreeBSD.tar.gz)
 
-Should you need a new feature or find a bug, please feel free to [open a pull request](#contributing) or submit an issue.
+下载完成后，请转到[用法](#用法)部分。
 
-For larger features/contributions, please make sure to first communicate it on a **discussion** before starting your work.
+**或者**，您可以：
 
-## Help The Project
+- 使用 `Docker` 镜像：
 
-If tcping proves to be useful for you, consider sharing it with your network to extend its reach and help other people to also benefit from it.
+  ```bash
+  docker pull pouriyajamshidi/tcping:latest
+  ```
 
-Furthermore, you can support the project using the links below:
+  > 镜像也可以在 GitHub 容器注册表中找到：
 
-- Buy me a coffee: ["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)
+  ```bash
+  docker pull ghcr.io/pouriyajamshidi/tcping:latest
+  ```
 
-- GitHub Sponsors: [sponsor](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)
+- 使用 `go install` 安装：
 
-- Total number of sponsors: ![GitHub Sponsor](https://img.shields.io/github/sponsors/pouriyajamshidi?label=Sponsor&logo=GitHub)
+  Go 版本最低要求为 `1.24.10`
 
-## License
+  ```bash
+  go install github.com/pouriyajamshidi/tcping/v2@latest
+  ```
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+- 使用 `brew` 安装：
+
+  ```bash
+  brew install pouriyajamshidi/tap/tcping
+  ```
+
+- [x tcping](https://x-cmd.com/pkg/tcping)
+  
+   在 x-cmd 中，无需安装即可**直接使用 tcping 命令**：
+
+   ```bash
+   x tcping bing.com 80
+   ```
+
+   或者，你也可以选择将 tcping 安装到用户空间，不需 root 特权，亦不影响全局依赖：
+
+   ```bash
+   x env use tcping
+   tcping bing.com 80
+   ```
+
+
+- 或者通过在 `tcping` 目录中运行 `make` 命令来自行编译代码：
+
+  ```bash
+  make build
+  ```
+
+  这将在 `executables` 文件夹中为您提供一个压缩文件，其中包含所有受支持操作系统的可执行文件。
+
+---
+
+## 用法
+
+请按照您操作系统的说明进行操作：
+
+- [TCPING](#tcping)
+  - [目录](#目录)
+  - [演示](#演示)
+    - [基本用法](#基本用法)
+    - [重试主机名查找 (`-r`)](#重试主机名查找--r)
+    - [JSON 格式输出 (`-j --pretty`)](#json-格式输出--j---pretty)
+  - [下载](#下载)
+  - [用法](#用法)
+    - [Linux - Debian 和 Ubuntu](#linux---debian-和-ubuntu)
+    - [Linux、BSD 和 mac OS](#linuxbsd-和-mac-os)
+    - [Windows](#windows)
+    - [Docker](#docker)
+  - [标志](#标志)
+  - [提示](#提示)
+  - [检查更新](#检查更新)
+  - [贡献](#贡献)
+  - [功能请求和问题](#功能请求和问题)
+  - [测试平台](#测试平台)
+  - [帮助项目](#帮助项目)
+  - [许可证](#许可证)
+
+另请查看[此处提供的可用标志](#标志)。
+
+### Linux - Debian 和 Ubuntu
+
+在 **Debian** 及其衍生版本（如 **Ubuntu**）上，下载 `.deb` 软件包：
+
+```bash
+wget https://github.com/pouriyajamshidi/tcping/releases/latest/download/tcping_amd64.deb -O /tmp/tcping.deb
+```
+
+并安装它：
+
+```bash
+sudo apt install -y /tmp/tcping.deb
+```
+
+如果您使用的是其他 Linux 发行版，请继续阅读[本节](#linux-bsd-和-mac-os)。
+
+### Linux、BSD 和 mac OS
+
+解压缩文件：
+
+```bash
+tar -xvf tcping_Linux.tar.gz
+#
+# 或在 Mac OS 上
+#
+tar -xvf tcping_MacOS.tar.gz
+#
+# 在 Mac OS ARM 上
+#
+tar -xvf tcping_MacOS_ARM.tar.gz
+#
+# 在 BSD 上
+#
+tar -xvf tcping_FreeBSD.tar.gz
+```
+
+设置文件为可执行：
+
+```bash
+chmod +x tcping
+```
+
+将可执行文件复制到您的系统 `PATH` 中，例如 `/usr/local/bin/`：
+
+```bash
+sudo cp tcping /usr/local/bin/
+```
+
+运行：
+
+```bash
+tcping www.example.com 443
+# 或
+tcping 10.10.10.1 22
+```
+
+您还可以使用 `主机:端口` 格式：
+
+```bash
+tcping www.example.com:443
+# 或使用 IP 地址
+tcping 192.168.1.1:80
+# IPv6 地址（使用引号防止 shell 解析）
+tcping '[2001:db8::1]:443'
+```
+
+### Windows
+
+我们建议使用 [Windows 终端](https://apps.microsoft.com/store/detail/windows-terminal/9N0DX20HK701) 以获得最佳体验和正确的颜色显示。
+
+将 `tcping.exe` 复制到您的系统 [PATH](https://www.howtogeek.com/118594/how-to-edit-your-system-path-for-easy-command-line-access/) 中，例如 `C:\Windows\System32`，然后像这样运行它：
+
+```powershell
+tcping www.example.com 443
+# 或使用 主机:端口 格式
+tcping www.example.com:443
+# 或提供 -r 标志以
+# 在一定次数的失败后启用名称解析重试：
+tcping www.example.com 443 -r 10
+```
+
+> TCPING 可能会被 Windows Defender 或某些反恶意软件错误地标记。这在 Go 程序中很常见。请查看 Go 的官方文档 [此处](https://go.dev/doc/faq#virus)。
+
+### Docker
+
+Docker 镜像可以像这样使用：
+
+```bash
+# 使用 Docker Hub
+docker run -it pouriyajamshidi/tcping:latest example.com 443
+# 或使用 主机:端口 格式
+docker run -it pouriyajamshidi/tcping:latest example.com:443
+
+# 使用 GitHub 容器注册表：
+docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com 443
+# 或使用 主机:端口 格式
+docker run -it ghcr.io/pouriyajamshidi/tcping:latest example.com:443
+```
+
+---
+
+## 标志
+
+以下标志可用于控制应用程序的行为：
+
+| 标志                   | 描述                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `-h`                   | 显示帮助                                                                          |
+| `-4`                   | 仅使用 IPv4 地址                                                                  |
+| `-6`                   | 仅使用 IPv6 地址                                                                  |
+| `-r`                   | 在 `<n>` 次探测失败后重试解析目标主机名。例如，-r 10 表示在 10 次探测失败后重试            |
+| `-c`                   | 在 `<n>` 次探测后停止，无论结果如何。默认为 4 次。设为 0 表示无限探测                    |
+| `-t`                   | 等待响应的时间（以秒为单位）。允许使用实数。0 表示无限超时                                |
+| `-D`                   | 在探测输出中显示日期和时间。类似于 Linux 的 ping 工具，但更易于阅读                      |
+| `-i`                   | 发送探测之间的间隔                                                                 |
+| `-I`                   | 用于发送探测的接口名称                                                              |
+| `--no-color`           | 输出不带颜色                                                                      |
+| `--csv`                | 以 CSV 格式输出到指定的文件路径                                                     |
+| `-j`                   | 以 `JSON` 格式输出                                                                |
+| `--pretty`             | 美化 `JSON` 输出                                                                 |
+| `--db`                 | 用于存储 tcping 输出到 sqlite 数据库的路径和文件名。例如 `--db /tmp/tcping.db`         |
+| `-v`                   | 打印版本                                                                         |
+| `-u`                   | 检查更新                                                                         |
+| `--show-failures-only` | 仅显示探测失败，并省略打印探测成功消息                                                |
+| `--show-source-address` | 显示探测所用的来源IP地址及端口                                                      |
+| `-V` / `--verbose`     | 显示详细统计信息（最后探测时间、在线/离线时长、最长连续时段、解析重试次数）                |
+| `-L` / `--lang`        | 设置显示语言。支持：`en`（英文）、`zh-CN`（简体中文）。默认自动检测系统语言                |
+
+> 如果未指定 `-4` 和 `-6` 标志，tcping 将根据 DNS 查找随机选择一个 IP 地址。
+
+---
+
+## 提示
+
+- 在程序运行时按 `Enter` 键，可以在不终止程序的情况下查看所有探测的摘要，如[演示](#演示)部分所示。
+
+---
+
+## 检查更新
+
+`TCPING` 正在不断改进，添加了许多新功能并修复了错误。请务必查看更新的版本。
+
+```bash
+tcping -u
+```
+
+## 贡献
+
+欢迎提交拉取请求以解决错误、添加新功能以及帮助解决可以在[此处](https://github.com/pouriyajamshidi/tcping/issues)找到的未解决问题
+
+1. 选择您觉得可以处理的任何问题。
+1. Fork 存储库。
+1. 创建一个分支。
+1. 提交您的工作。
+1. 如果可能，请添加测试。
+1. 运行测试 `go test` 或 `make test` 并确保它们成功。
+1. 创建一个拉取请求
+
+当前未解决问题的数量：![GitHub issues](https://img.shields.io/github/issues/pouriyajamshidi/tcping.svg)。
+
+请确保您的拉取请求**仅涵盖一个特定的问题/功能**，并且不处理两个或多个问题。这使我们更容易检查您的拉取请求，并有助于保持干净的 git 历史记录。
+
+## 功能请求和问题
+
+如果您需要新功能或发现错误，请随时[打开拉取请求](#贡献)或提交问题。
+
+> 对于较大的功能/贡献，请确保在开始工作之前先在 `issue` 上进行沟通。
+
+## 测试平台
+
+Windows、Linux 和 macOS。
+
+## 帮助项目
+
+如果 tcping 对您有用，请考虑给它一个 ⭐ 以扩大其影响力并帮助其他人也从中受益。
+
+此外，您可以使用以下链接支持该项目。
+
+请我喝杯咖啡：[!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/pouriyajamshidi)
+
+GitHub 赞助：[![sponsor](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/pouriyajamshidi)
+
+赞助总数：![GitHub Sponsor](https://img.shields.io/github/sponsors/pouriyajamshidi?label=Sponsor&logo=GitHub)
+
+## 许可证
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
